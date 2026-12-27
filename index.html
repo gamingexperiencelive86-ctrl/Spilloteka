@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#1e3a5f" />
+  <title>Conteggio Cassa</title>
+  <style>
+    :root {
+      --bg: #f3f5f8;
+      --card: #ffffff;
+      --text: #1f2933;
+      --muted: #52606d;
+      --border: #d9e2ec;
+      --accent: #1e3a5f;
+      --accent-soft: #eaf1f8;
+      --accent-btn: #2e5b88;
+      --input-bg: #fff9e6;
+      --input-border: #d6b656;
+    }
+    body.theme-bevande {
+      --accent: #1b4d3e;
+      --accent-soft: #e9f4f0;
+      --accent-btn: #2e7d67;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 96px;
+    }
+    .topbar {
+      background: var(--accent);
+      color: #fff;
+      padding: 16px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.12);
+    }
+    .topbar-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      max-width: 720px;
+      margin: 0 auto;
+    }
+    h1 { margin: 0; font-size: 1.15rem; }
+    .sub { font-size: 0.78rem; opacity: 0.9; margin-top: 2px; }
+    .btn {
+      border: none;
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-weight: 600;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+    .btn-light { background: rgba(255,255,255,0.16); color: #fff; }
+    .btn-primary { background: var(--accent-btn); color: #fff; }
+    .btn-danger { background: #fbeaea; color: #9b1c1c; }
+    .container { max-width: 720px; margin: 14px auto; padding: 0 12px; }
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .tab {
+      background: var(--card);
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      text-align: left;
+      cursor: pointer;
+    }
+    .tab.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+    .tab-title { font-weight: 700; font-size: 0.95rem; }
+    .tab-total { font-size: 1.15rem; font-weight: 800; color: var(--accent); margin-top: 4px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .actions { display: flex; gap: 6px; flex-wrap: wrap; }
+    .row {
+      display: grid;
+      grid-template-columns: 1fr auto auto;
+      gap: 10px;
+      align-items: center;
+      padding: 10px 6px;
+      border-top: 1px solid var(--border);
+    }
+    .row:first-child { border-top: none; }
+    .label { font-weight: 700; font-size: 0.98rem; }
+    .meta { font-size: 0.78rem; color: var(--muted); }
+    .stepper { display: flex; align-items: center; gap: 6px; }
+    .step-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      font-size: 1.15rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    input[type="number"] {
+      width: 68px;
+      height: 36px;
+      text-align: center;
+      font-size: 1rem;
+      font-weight: 700;
+      background: var(--input-bg);
+      border: 1.5px solid var(--input-border);
+      border-radius: 10px;
+      color: #0b3d91;
+    }
+    .row-total {
+      min-width: 82px;
+      text-align: right;
+      font-weight: 800;
+      font-size: 0.98rem;
+    }
+    .footer-bar {
+      position: fixed;
+      left: 0; right: 0; bottom: 0;
+      background: #fff;
+      border-top: 1px solid var(--border);
+      padding: 10px 14px;
+      z-index: 20;
+    }
+    .footer-inner {
+      max-width: 720px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .total-label { font-size: 0.75rem; color: var(--muted); font-weight: 700; text-transform: uppercase; }
+    .total-val { font-size: 1.4rem; font-weight: 900; color: var(--accent); }
+    .history-item {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .toast {
+      position: fixed;
+      bottom: 82px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #1f2933;
+      color: #fff;
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s;
+      z-index: 30;
+    }
+    .toast.show { opacity: 1; }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="topbar-row">
+      <div>
+        <h1>💰 Conteggio Cassa</h1>
+        <div class="sub" id="statusText">Salvataggio automatico attivo</div>
+      </div>
+      <button class="btn btn-light" id="btnToggleHistory" type="button">📜 Storico (<span id="histCount">0</span>)</button>
+    </div>
+  </div>
+
+  <div class="container">
+    <div class="tabs">
+      <button class="tab active" id="tabCassaforte" type="button">
+        <div class="tab-title">🔐 Cassaforte</div>
+        <div class="tab-total" id="tabTotalCassaforte">0,00 €</div>
+      </button>
+      <button class="tab" id="tabBevande" type="button">
+        <div class="tab-title">🍹 Cassa Bevande</div>
+        <div class="tab-total" id="tabTotalBevande">0,00 €</div>
+      </button>
+    </div>
+
+    <div class="card" id="counterView">
+      <div class="section-head">
+        <div>
+          <div style="font-weight:800;" id="sectionTitle">🔐 Cassaforte</div>
+          <div class="meta" id="sectionDesc">Banconote, pacchetti monete e monete singole</div>
+        </div>
+        <div class="actions">
+          <button class="btn btn-primary" id="btnCopy" type="button">📋 Copia</button>
+          <button class="btn btn-danger" id="btnClear" type="button">🧹 Azzera</button>
+        </div>
+      </div>
+      <div id="rowsContainer"></div>
+    </div>
+
+    <div class="card hidden" id="historyView">
+      <div class="section-head">
+        <div style="font-weight:800;">📜 Storico salvataggi</div>
+        <div class="actions">
+          <button class="btn btn-primary" id="btnExportCsv" type="button">📥 Esporta CSV</button>
+          <button class="btn btn-light" style="color:#1f2933;background:#e4e7eb;" id="btnBackToCounter" type="button">↩️ Torna</button>
+        </div>
+      </div>
+      <div id="historyList"></div>
+    </div>
+  </div>
+
+  <div class="footer-bar">
+    <div class="footer-inner">
+      <div>
+        <div class="total-label" id="footerLabel">TOTALE CASSAFORTE</div>
+        <div class="total-val" id="footerTotal">0,00 €</div>
+      </div>
+      <button class="btn btn-primary" style="padding:12px 18px;font-size:0.95rem;" id="btnSave" type="button">💾 Salva oggi</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const ITEMS = {
+      cassaforte: [
+        { id: "b500",   label: "💶 500 €",     unit: 500, meta: "Banconota" },
+        { id: "b200",   label: "💶 200 €",     unit: 200, meta: "Banconota" },
+        { id: "b100",   label: "💶 100 €",     unit: 100, meta: "Banconota" },
+        { id: "b50",    label: "💶 50 €",      unit: 50,  meta: "Banconota" },
+        { id: "b20",    label: "💶 20 €",      unit: 20,  meta: "Banconota" },
+        { id: "b10",    label: "💶 10 €",      unit: 10,  meta: "Banconota" },
+        { id: "b5",     label: "💶 5 €",       unit: 5,   meta: "Banconota" },
+        { id: "m2_p",   label: "📦 2,00 €",    unit: 200, meta: "Pacchetto: 100 monete = 200 €" },
+        { id: "m1_p",   label: "📦 1,00 €",    unit: 25,  meta: "Pacchetto: 25 monete = 25 €" },
+        { id: "m050_p", label: "📦 0,50 €",    unit: 20,  meta: "Pacchetto: 40 monete = 20 €" },
+        { id: "m020_p", label: "📦 0,20 €",    unit: 8,   meta: "Pacchetto: 40 monete = 8 €" },
+        { id: "m010_p", label: "📦 0,10 €",    unit: 4,   meta: "Pacchetto: 40 monete = 4 €" },
+        { id: "m2_s",   label: "🪙 2,00 €",    unit: 2,   meta: "Moneta singola" },
+        { id: "m1_s",   label: "🪙 1,00 €",    unit: 1,   meta: "Moneta singola" },
+        { id: "m050_s", label: "🪙 0,50 €",    unit: 0.5, meta: "Moneta singola" },
+        { id: "m020_s", label: "🪙 0,20 €",    unit: 0.2, meta: "Moneta singola" },
+        { id: "m010_s", label: "🪙 0,10 €",    unit: 0.1, meta: "Moneta singola" },
+      ],
+      bevande: [
+        { id: "b500", label: "💶 500 €", unit: 500,  meta: "Banconota" },
+        { id: "b200", label: "💶 200 €", unit: 200,  meta: "Banconota" },
+        { id: "b100", label: "💶 100 €", unit: 100,  meta: "Banconota" },
+        { id: "b50",  label: "💶 50 €",  unit: 50,   meta: "Banconota" },
+        { id: "b20",  label: "💶 20 €",  unit: 20,   meta: "Banconota" },
+        { id: "b10",  label: "💶 10 €",  unit: 10,   meta: "Banconota" },
+        { id: "b5",   label: "💶 5 €",   unit: 5,    meta: "Banconota" },
+        { id: "m2",   label: "🪙 2,00 €", unit: 2,    meta: "Moneta singola" },
+        { id: "m1",   label: "🪙 1,00 €", unit: 1,    meta: "Moneta singola" },
+        { id: "m050", label: "🪙 0,50 €", unit: 0.5,  meta: "Moneta singola" },
+        { id: "m020", label: "🪙 0,20 €", unit: 0.2,  meta: "Moneta singola" },
+        { id: "m010", label: "🪙 0,10 €", unit: 0.1,  meta: "Moneta singola" },
+      ]
+    };
+
+    const STORAGE_DRAFT = "conteggio_cassa_draft_v1";
+    const STORAGE_HIST  = "conteggio_cassa_history_v1";
+
+    let activeCash = "cassaforte";
+    let showHistory = false;
+    let draft = { cassaforte: {}, bevande: {} };
+    let history = [];
+
+    function safeGet(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch (_) {
+        return fallback;
+      }
+    }
+    function safeSet(key, val) {
+      try { localStorage.setItem(key, JSON.stringify(val)); } catch (_) {}
+    }
+    function fmtEur(n) {
+      return n.toLocaleString("it-IT", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " €";
+    }
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      setTimeout(() => el.classList.remove("show"), 1800);
+    }
+    function calcTotal(cash) {
+      return ITEMS[cash].reduce((sum, it) => sum + (Number(draft[cash][it.id] || 0) * it.unit), 0);
+    }
+    function setQty(cash, id, val) {
+      const clean = Math.max(0, Math.floor(Number(val) || 0));
+      draft[cash][id] = clean;
+      safeSet(STORAGE_DRAFT, draft);
+      renderTotals();
+      const input = document.querySelector(`input[data-cash="${cash}"][data-id="${id}"]`);
+      if (input) input.value = clean;
+      const item = ITEMS[cash].find(x => x.id === id);
+      const totEl = document.querySelector(`[data-tot="${cash}-${id}"]`);
+      if (totEl && item) totEl.textContent = fmtEur(clean * item.unit);
+    }
+    function renderTotals() {
+      const tCf = calcTotal("cassaforte");
+      const tCb = calcTotal("bevande");
+      document.getElementById("tabTotalCassaforte").textContent = fmtEur(tCf);
+      document.getElementById("tabTotalBevande").textContent = fmtEur(tCb);
+      document.getElementById("footerLabel").textContent = activeCash === "cassaforte" ? "TOTALE CASSAFORTE" : "TOTALE CASSA BEVANDE";
+      document.getElementById("footerTotal").textContent = fmtEur(activeCash === "cassaforte" ? tCf : tCb);
+      document.getElementById("histCount").textContent = String(history.length);
+    }
+    function renderRows() {
+      document.body.classList.toggle("theme-bevande", activeCash === "bevande");
+      document.getElementById("tabCassaforte").classList.toggle("active", activeCash === "cassaforte");
+      document.getElementById("tabBevande").classList.toggle("active", activeCash === "bevande");
+      document.getElementById("sectionTitle").textContent = activeCash === "cassaforte" ? "🔐 Cassaforte" : "🍹 Cassa Bevande";
+      document.getElementById("sectionDesc").textContent = activeCash === "cassaforte"
+        ? "Banconote, pacchetti monete e monete singole"
+        : "Banconote e monete singole";
+
+      const container = document.getElementById("rowsContainer");
+      container.innerHTML = "";
+      for (const it of ITEMS[activeCash]) {
+        const qty = Number(draft[activeCash][it.id] || 0);
+        const row = document.createElement("div");
+        row.className = "row";
+        row.innerHTML = `
+          <div>
+            <div class="label">${it.label}</div>
+            <div class="meta">${it.meta}</div>
+          </div>
+          <div class="stepper">
+            <button class="step-btn" type="button" aria-label="Diminuisci">−</button>
+            <input type="number" min="0" step="1" inputmode="numeric" value="${qty}" data-cash="${activeCash}" data-id="${it.id}" />
+            <button class="step-btn" type="button" aria-label="Aumenta">+</button>
+          </div>
+          <div class="row-total" data-tot="${activeCash}-${it.id}">${fmtEur(qty * it.unit)}</div>
+        `;
+        const [btnMinus, input, btnPlus] = row.querySelectorAll("button, input");
+        btnMinus.addEventListener("click", () => setQty(activeCash, it.id, (Number(draft[activeCash][it.id] || 0)) - 1));
+        btnPlus.addEventListener("click", () => setQty(activeCash, it.id, (Number(draft[activeCash][it.id] || 0)) + 1));
+        input.addEventListener("input", (e) => setQty(activeCash, it.id, e.target.value));
+        container.appendChild(row);
+      }
+      renderTotals();
+    }
+    function renderHistory() {
+      const list = document.getElementById("historyList");
+      if (!history.length) {
+        list.innerHTML = '<div class="meta">Nessun conteggio salvato ancora.</div>';
+        return;
+      }
+      list.innerHTML = "";
+      history.forEach((entry, idx) => {
+        const div = document.createElement("div");
+        div.className = "history-item";
+        div.innerHTML = `
+          <div>
+            <div style="font-weight:700;">📅 ${entry.date}</div>
+            <div class="meta">🔐 Cassaforte: ${fmtEur(entry.totalCassaforte)} • 🍹 Bevande: ${fmtEur(entry.totalBevande)}</div>
+          </div>
+          <div class="actions">
+            <button class="btn btn-primary" type="button">Carica</button>
+            <button class="btn btn-danger" type="button">Elimina</button>
+          </div>
+        `;
+        const [btnLoad, btnDel] = div.querySelectorAll("button");
+        btnLoad.addEventListener("click", () => {
+          draft = JSON.parse(JSON.stringify(entry.data));
+          safeSet(STORAGE_DRAFT, draft);
+          showHistory = false;
+          toggleViews();
+          renderRows();
+          showToast("Conteggio caricato");
+        });
+        btnDel.addEventListener("click", () => {
+          history.splice(idx, 1);
+          safeSet(STORAGE_HIST, history);
+          renderHistory();
+          renderTotals();
+          showToast("Eliminato");
+        });
+        list.appendChild(div);
+      });
+    }
+    function toggleViews() {
+      document.getElementById("counterView").classList.toggle("hidden", showHistory);
+      document.getElementById("historyView").classList.toggle("hidden", !showHistory);
+      if (showHistory) renderHistory();
+    }
+    function exportCsv() {
+      if (!history.length) { showToast("Storico vuoto"); return; }
+      const sep = ";";
+      const header = ["Data", "Totale Cassaforte", "Totale Cassa Bevande", ...ITEMS.cassaforte.map(i => "CF " + i.label), ...ITEMS.bevande.map(i => "CB " + i.label)];
+      const lines = [header.join(sep)];
+      for (const h of history) {
+        const cfVals = ITEMS.cassaforte.map(i => Number(h.data.cassaforte?.[i.id] || 0));
+        const cbVals = ITEMS.bevande.map(i => Number(h.data.bevande?.[i.id] || 0));
+        const row = [
+          `"${h.date}"`,
+          Number(h.totalCassaforte || 0).toFixed(2).replace(".", ","),
+          Number(h.totalBevande || 0).toFixed(2).replace(".", ","),
+          ...cfVals,
+          ...cbVals
+        ];
+        lines.push(row.join(sep));
+      }
+      const blob = new Blob(["﻿" + lines.join("
+")], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "storico_conteggio_cassa.csv";
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("CSV esportato");
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      draft = safeGet(STORAGE_DRAFT, { cassaforte: {}, bevande: {} });
+      history = safeGet(STORAGE_HIST, []);
+
+      document.getElementById("tabCassaforte").addEventListener("click", () => { activeCash = "cassaforte"; showHistory = false; toggleViews(); renderRows(); });
+      document.getElementById("tabBevande").addEventListener("click", () => { activeCash = "bevande"; showHistory = false; toggleViews(); renderRows(); });
+      document.getElementById("btnToggleHistory").addEventListener("click", () => { showHistory = !showHistory; toggleViews(); });
+      document.getElementById("btnBackToCounter").addEventListener("click", () => { showHistory = false; toggleViews(); renderRows(); });
+      document.getElementById("btnExportCsv").addEventListener("click", exportCsv);
+
+      document.getElementById("btnSave").addEventListener("click", () => {
+        const entry = {
+          date: new Date().toLocaleString("it-IT"),
+          totalCassaforte: calcTotal("cassaforte"),
+          totalBevande: calcTotal("bevande"),
+          data: JSON.parse(JSON.stringify(draft))
+        };
+        history.unshift(entry);
+        safeSet(STORAGE_HIST, history);
+        renderTotals();
+        showToast("Salvato nello storico");
+      });
+
+      document.getElementById("btnClear").addEventListener("click", () => {
+        draft[activeCash] = {};
+        safeSet(STORAGE_DRAFT, draft);
+        renderRows();
+        showToast("Cassa azzerata");
+      });
+
+      document.getElementById("btnCopy").addEventListener("click", async () => {
+        const tCf = fmtEur(calcTotal("cassaforte"));
+        const tCb = fmtEur(calcTotal("bevande"));
+        const text = `Conteggio Cassa
+🔐 Cassaforte: ${tCf}
+🍹 Cassa Bevande: ${tCb}`;
+        try { await navigator.clipboard.writeText(text); showToast("Riepilogo copiato"); }
+        catch (_) { showToast("Copia non supportata"); }
+      });
+
+      renderRows();
+    });
+  </script>
+</body>
+</html>
