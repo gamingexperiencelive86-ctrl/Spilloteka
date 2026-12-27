@@ -315,7 +315,8 @@
       <div class="section-head">
         <div style="font-weight:800;" id="historyTitle">&#128220; Storico salvataggi</div>
         <div class="actions">
-          <button class="btn btn-primary" id="btnExportCsv" type="button">&#128229; <span id="exportLabel">Esporta CSV</span></button>
+          <button class="btn btn-primary" id="btnExportDoc" type="button">&#128196; <span id="exportDocLabel">Word (.doc)</span></button>
+          <button class="btn btn-light" style="color:#1f2933;background:#e4e7eb;" id="btnExportCsv" type="button">&#128229; <span id="exportLabel">CSV</span></button>
           <button class="btn btn-light" style="color:#1f2933;background:#e4e7eb;" id="btnBackToCounter" type="button">&#8617;&#65039; <span id="backLabel">Torna</span></button>
         </div>
       </div>
@@ -351,7 +352,8 @@
         copy: "Copia",
         clear: "Azzera",
         historyTitle: "\u{1F4DC} Storico salvataggi",
-        exportCsv: "Esporta CSV",
+        exportDoc: "Word (.doc)",
+        exportCsv: "CSV",
         back: "Torna",
         footerCassaforte: "TOTALE CASSAFORTE",
         footerBevande: "TOTALE CASSA BEVANDE",
@@ -363,6 +365,7 @@
         toastLoaded: "Conteggio caricato",
         toastDeleted: "Eliminato",
         toastEmptyHistory: "Storico vuoto",
+        toastDocExported: "Documento Word esportato",
         toastCsvExported: "CSV esportato",
         toastSaved: "Salvato nello storico",
         toastCleared: "Cassa azzerata",
@@ -371,6 +374,14 @@
         copySummary: (cf, cb) => `Conteggio Cassa\nCassaforte: ${cf}\nCassa Bevande: ${cb}`,
         csvHeader: ["Data", "Totale Cassaforte", "Totale Cassa Bevande"],
         csvFile: "storico_conteggio_cassa.csv",
+        docFile: "storico_conteggio_cassa.doc",
+        docTitle: "Storico Conteggio Cassa",
+        docColDate: "Data",
+        docColCf: "Totale Cassaforte",
+        docColCb: "Totale Cassa Bevande",
+        docColTotal: "Totale Complessivo",
+        docColDetail: "Dettaglio (solo voci > 0)",
+        docSummary: (n, cf, cb, tot) => `Salvataggi: <b>${n}</b> &bull; Somma Cassaforte: <b>${cf}</b> &bull; Somma Bevande: <b>${cb}</b> &bull; Totale: <b>${tot}</b>`,
         ariaMinus: "Diminuisci",
         ariaPlus: "Aumenta",
         metaNote: "Banconota",
@@ -394,7 +405,8 @@
         copy: "Kopieren",
         clear: "Leeren",
         historyTitle: "\u{1F4DC} Verlauf",
-        exportCsv: "CSV exportieren",
+        exportDoc: "Word (.doc)",
+        exportCsv: "CSV",
         back: "Zur\u00fcck",
         footerCassaforte: "GESAMT TRESOR",
         footerBevande: "GESAMT GETR\u00c4NKE",
@@ -406,6 +418,7 @@
         toastLoaded: "Z\u00e4hlung geladen",
         toastDeleted: "Gel\u00f6scht",
         toastEmptyHistory: "Verlauf ist leer",
+        toastDocExported: "Word-Dokument exportiert",
         toastCsvExported: "CSV exportiert",
         toastSaved: "Gespeichert",
         toastCleared: "Kasse geleert",
@@ -414,6 +427,14 @@
         copySummary: (cf, cb) => `Kassenz\u00e4hlung\nTresor: ${cf}\nGetr\u00e4nkekasse: ${cb}`,
         csvHeader: ["Datum", "Gesamt Tresor", "Gesamt Getr\u00e4nkekasse"],
         csvFile: "verlauf_kassenzaehlung.csv",
+        docFile: "verlauf_kassenzaehlung.doc",
+        docTitle: "Verlauf Kassenz\u00e4hlung",
+        docColDate: "Datum",
+        docColCf: "Gesamt Tresor",
+        docColCb: "Gesamt Getr\u00e4nkekasse",
+        docColTotal: "Gesamtsumme",
+        docColDetail: "Details (nur Positionen > 0)",
+        docSummary: (n, cf, cb, tot) => `Eintr\u00e4ge: <b>${n}</b> &bull; Summe Tresor: <b>${cf}</b> &bull; Summe Getr\u00e4nke: <b>${cb}</b> &bull; Gesamt: <b>${tot}</b>`,
         ariaMinus: "Verringern",
         ariaPlus: "Erh\u00f6hen",
         metaNote: "Schein",
@@ -542,6 +563,7 @@
       document.getElementById("copyLabel").textContent = tr.copy;
       document.getElementById("clearLabel").textContent = tr.clear;
       document.getElementById("historyTitle").textContent = tr.historyTitle;
+      document.getElementById("exportDocLabel").textContent = tr.exportDoc;
       document.getElementById("exportLabel").textContent = tr.exportCsv;
       document.getElementById("backLabel").textContent = tr.back;
       document.getElementById("saveLabel").textContent = tr.saveToday;
@@ -628,6 +650,90 @@
       document.getElementById("historyView").classList.toggle("hidden", !showHistory);
       if (showHistory) renderHistory();
     }
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+    function buildDetailText(entry) {
+      const parts = [];
+      for (const it of ITEM_DEFS.cassaforte) {
+        const q = Number(entry.data?.cassaforte?.[it.id] || 0);
+        if (q > 0) parts.push(`CF ${itemLabel(it)} x${q}`);
+      }
+      for (const it of ITEM_DEFS.bevande) {
+        const q = Number(entry.data?.bevande?.[it.id] || 0);
+        if (q > 0) parts.push(`CB ${itemLabel(it)} x${q}`);
+      }
+      return parts.length ? parts.join(", ") : "-";
+    }
+    function exportWord() {
+      const tr = t();
+      if (!history.length) { showToast(tr.toastEmptyHistory); return; }
+      let sumCf = 0, sumCb = 0;
+      const rowsHtml = history.map((h, i) => {
+        const cf = Number(h.totalCassaforte || 0);
+        const cb = Number(h.totalBevande || 0);
+        sumCf += cf;
+        sumCb += cb;
+        const bg = i % 2 === 1 ? ' style="background:#f7f9fc;"' : "";
+        return `
+          <tr${bg}>
+            <td style="padding:7px 9px;border:1px solid #cbd5e1;white-space:nowrap;">${escapeHtml(h.date)}</td>
+            <td style="padding:7px 9px;border:1px solid #cbd5e1;text-align:right;white-space:nowrap;">${escapeHtml(fmtEur(cf))}</td>
+            <td style="padding:7px 9px;border:1px solid #cbd5e1;text-align:right;white-space:nowrap;">${escapeHtml(fmtEur(cb))}</td>
+            <td style="padding:7px 9px;border:1px solid #cbd5e1;text-align:right;font-weight:bold;white-space:nowrap;">${escapeHtml(fmtEur(cf + cb))}</td>
+            <td style="padding:7px 9px;border:1px solid #cbd5e1;font-size:11px;color:#334155;">${escapeHtml(buildDetailText(h))}</td>
+          </tr>
+        `;
+      }).join("");
+
+      const htmlDoc = `<!DOCTYPE html>
+<html xmlns:o="urn:schemas-microsoft-com:office:office"
+      xmlns:w="urn:schemas-microsoft-com:office:word"
+      xmlns="http://www.w3.org/TR/REC-html40">
+<head>
+  <meta charset="utf-8" />
+  <title>${escapeHtml(tr.docTitle)}</title>
+  <style>
+    body { font-family: Calibri, Arial, sans-serif; color: #0f172a; margin: 24px; }
+    h1 { font-size: 20px; margin: 0 0 6px 0; color: #1e3a5f; }
+    .summary { font-size: 12px; color: #475569; margin-bottom: 14px; }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    th { background: #1e3a5f; color: #ffffff; text-align: left; padding: 8px 9px; border: 1px solid #1e3a5f; }
+    th.num { text-align: right; }
+  </style>
+</head>
+<body>
+  <h1>${escapeHtml(tr.docTitle)}</h1>
+  <div class="summary">${tr.docSummary(history.length, fmtEur(sumCf), fmtEur(sumCb), fmtEur(sumCf + sumCb))}</div>
+  <table>
+    <thead>
+      <tr>
+        <th>${escapeHtml(tr.docColDate)}</th>
+        <th class="num">${escapeHtml(tr.docColCf)}</th>
+        <th class="num">${escapeHtml(tr.docColCb)}</th>
+        <th class="num">${escapeHtml(tr.docColTotal)}</th>
+        <th>${escapeHtml(tr.docColDetail)}</th>
+      </tr>
+    </thead>
+    <tbody>${rowsHtml}</tbody>
+  </table>
+</body>
+</html>`;
+
+      const bom = "\uFEFF";
+      const blob = new Blob([bom + htmlDoc], { type: "application/msword;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = tr.docFile;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast(tr.toastDocExported);
+    }
     function exportCsv() {
       const tr = t();
       if (!history.length) { showToast(tr.toastEmptyHistory); return; }
@@ -681,6 +787,7 @@
       document.getElementById("tabBevande").addEventListener("click", () => { activeCash = "bevande"; showHistory = false; toggleViews(); renderRows(); });
       document.getElementById("btnToggleHistory").addEventListener("click", () => { showHistory = !showHistory; toggleViews(); });
       document.getElementById("btnBackToCounter").addEventListener("click", () => { showHistory = false; toggleViews(); renderRows(); });
+      document.getElementById("btnExportDoc").addEventListener("click", exportWord);
       document.getElementById("btnExportCsv").addEventListener("click", exportCsv);
 
       document.getElementById("btnSave").addEventListener("click", () => {
