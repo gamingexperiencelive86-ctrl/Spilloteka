@@ -34,7 +34,7 @@
     .topbar {
       background: var(--accent);
       color: #fff;
-      padding: 16px;
+      padding: 14px 16px;
       position: sticky;
       top: 0;
       z-index: 20;
@@ -48,14 +48,57 @@
       max-width: 720px;
       margin: 0 auto;
     }
-    h1 { margin: 0; font-size: 1.15rem; }
-    .sub { font-size: 0.78rem; opacity: 0.9; margin-top: 2px; }
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .lang-switch {
+      display: inline-flex;
+      background: rgba(0,0,0,0.18);
+      padding: 2px;
+      border-radius: 999px;
+      gap: 2px;
+    }
+    .lang-btn {
+      border: 1.5px solid transparent;
+      background: transparent;
+      color: #fff;
+      border-radius: 999px;
+      padding: 4px 8px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      line-height: 1;
+      opacity: 0.82;
+      transition: all 0.15s ease;
+    }
+    .lang-btn.active {
+      background: #ffffff;
+      color: var(--text);
+      opacity: 1;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.2);
+    }
+    .flag-svg {
+      width: 18px;
+      height: 12px;
+      border-radius: 2px;
+      overflow: hidden;
+      flex-shrink: 0;
+      box-shadow: 0 0 0 1px rgba(0,0,0,0.18);
+    }
+    h1 { margin: 0; font-size: 1.12rem; }
+    .sub { font-size: 0.76rem; opacity: 0.9; margin-top: 2px; }
     .btn {
       border: none;
       border-radius: 10px;
-      padding: 9px 12px;
+      padding: 8px 11px;
       font-weight: 600;
-      font-size: 0.85rem;
+      font-size: 0.84rem;
       cursor: pointer;
     }
     .btn-light { background: rgba(255,255,255,0.16); color: #fff; }
@@ -188,21 +231,41 @@
   <div class="topbar">
     <div class="topbar-row">
       <div>
-        <h1>&#128176; Conteggio Cassa</h1>
+        <h1 id="appTitle">&#128176; Conteggio Cassa</h1>
         <div class="sub" id="statusText">Salvataggio automatico attivo</div>
       </div>
-      <button class="btn btn-light" id="btnToggleHistory" type="button">&#128220; Storico (<span id="histCount">0</span>)</button>
+      <div class="topbar-right">
+        <div class="lang-switch" role="group" aria-label="Lingua / Sprache">
+          <button class="lang-btn active" id="langIt" type="button" title="Italiano" aria-label="Italiano">
+            <svg class="flag-svg" viewBox="0 0 3 2" aria-hidden="true">
+              <rect width="1" height="2" x="0" fill="#009246"/>
+              <rect width="1" height="2" x="1" fill="#ffffff"/>
+              <rect width="1" height="2" x="2" fill="#ce2b37"/>
+            </svg>
+            <span>IT</span>
+          </button>
+          <button class="lang-btn" id="langDe" type="button" title="Deutsch" aria-label="Deutsch">
+            <svg class="flag-svg" viewBox="0 0 3 2" aria-hidden="true">
+              <rect width="3" height="0.67" y="0" fill="#000000"/>
+              <rect width="3" height="0.67" y="0.67" fill="#dd0000"/>
+              <rect width="3" height="0.66" y="1.33" fill="#ffce00"/>
+            </svg>
+            <span>DE</span>
+          </button>
+        </div>
+        <button class="btn btn-light" id="btnToggleHistory" type="button">&#128220; <span id="histLabel">Storico</span> (<span id="histCount">0</span>)</button>
+      </div>
     </div>
   </div>
 
   <div class="container">
     <div class="tabs">
       <button class="tab active" id="tabCassaforte" type="button">
-        <div class="tab-title">&#128272; Cassaforte</div>
+        <div class="tab-title" id="tabTitleCassaforte">&#128272; Cassaforte</div>
         <div class="tab-total" id="tabTotalCassaforte">0,00 &euro;</div>
       </button>
       <button class="tab" id="tabBevande" type="button">
-        <div class="tab-title">&#127865; Cassa Bevande</div>
+        <div class="tab-title" id="tabTitleBevande">&#127865; Cassa Bevande</div>
         <div class="tab-total" id="tabTotalBevande">0,00 &euro;</div>
       </button>
     </div>
@@ -214,8 +277,8 @@
           <div class="meta" id="sectionDesc">Banconote, pacchetti monete e monete singole</div>
         </div>
         <div class="actions">
-          <button class="btn btn-primary" id="btnCopy" type="button">&#128203; Copia</button>
-          <button class="btn btn-danger" id="btnClear" type="button">&#129529; Azzera</button>
+          <button class="btn btn-primary" id="btnCopy" type="button">&#128203; <span id="copyLabel">Copia</span></button>
+          <button class="btn btn-danger" id="btnClear" type="button">&#129529; <span id="clearLabel">Azzera</span></button>
         </div>
       </div>
       <div id="rowsContainer"></div>
@@ -223,10 +286,10 @@
 
     <div class="card hidden" id="historyView">
       <div class="section-head">
-        <div style="font-weight:800;">&#128220; Storico salvataggi</div>
+        <div style="font-weight:800;" id="historyTitle">&#128220; Storico salvataggi</div>
         <div class="actions">
-          <button class="btn btn-primary" id="btnExportCsv" type="button">&#128229; Esporta CSV</button>
-          <button class="btn btn-light" style="color:#1f2933;background:#e4e7eb;" id="btnBackToCounter" type="button">&#8617;&#65039; Torna</button>
+          <button class="btn btn-primary" id="btnExportCsv" type="button">&#128229; <span id="exportLabel">Esporta CSV</span></button>
+          <button class="btn btn-light" style="color:#1f2933;background:#e4e7eb;" id="btnBackToCounter" type="button">&#8617;&#65039; <span id="backLabel">Torna</span></button>
         </div>
       </div>
       <div id="historyList"></div>
@@ -239,56 +302,162 @@
         <div class="total-label" id="footerLabel">TOTALE CASSAFORTE</div>
         <div class="total-val" id="footerTotal">0,00 &euro;</div>
       </div>
-      <button class="btn btn-primary" style="padding:12px 18px;font-size:0.95rem;" id="btnSave" type="button">&#128190; Salva oggi</button>
+      <button class="btn btn-primary" style="padding:12px 18px;font-size:0.95rem;" id="btnSave" type="button">&#128190; <span id="saveLabel">Salva oggi</span></button>
     </div>
   </div>
 
   <div class="toast" id="toast"></div>
 
   <script>
-    const ITEMS = {
+    const I18N = {
+      it: {
+        htmlLang: "it",
+        locale: "it-IT",
+        pageTitle: "Conteggio Cassa",
+        appTitle: "\u{1F4B0} Conteggio Cassa",
+        statusText: "Salvataggio automatico attivo",
+        historyBtn: "Storico",
+        cassaforte: "\u{1F510} Cassaforte",
+        bevande: "\u{1F37A} Cassa Bevande",
+        cassaforteDesc: "Banconote, pacchetti monete e monete singole",
+        bevandeDesc: "Banconote e monete singole",
+        copy: "Copia",
+        clear: "Azzera",
+        historyTitle: "\u{1F4DC} Storico salvataggi",
+        exportCsv: "Esporta CSV",
+        back: "Torna",
+        footerCassaforte: "TOTALE CASSAFORTE",
+        footerBevande: "TOTALE CASSA BEVANDE",
+        saveToday: "Salva oggi",
+        emptyHistory: "Nessun conteggio salvato ancora.",
+        load: "Carica",
+        delete: "Elimina",
+        histMeta: (cf, cb) => `Cassaforte: ${cf} \u2022 Bevande: ${cb}`,
+        toastLoaded: "Conteggio caricato",
+        toastDeleted: "Eliminato",
+        toastEmptyHistory: "Storico vuoto",
+        toastCsvExported: "CSV esportato",
+        toastSaved: "Salvato nello storico",
+        toastCleared: "Cassa azzerata",
+        toastCopied: "Riepilogo copiato",
+        toastCopyUnsupported: "Copia non supportata",
+        copySummary: (cf, cb) => `Conteggio Cassa\nCassaforte: ${cf}\nCassa Bevande: ${cb}`,
+        csvHeader: ["Data", "Totale Cassaforte", "Totale Cassa Bevande"],
+        csvFile: "storico_conteggio_cassa.csv",
+        ariaMinus: "Diminuisci",
+        ariaPlus: "Aumenta",
+        metaNote: "Banconota",
+        metaSingle: "Moneta singola",
+        metaPack: (n, tot) => `${n} monete = ${tot} \u20ac`,
+        labelNote: (v) => `${v} \u20ac`,
+        labelPack: (v) => `Pacchetto ${v} \u20ac`,
+        labelCoin: (v) => `Moneta ${v} \u20ac`
+      },
+      de: {
+        htmlLang: "de",
+        locale: "de-DE",
+        pageTitle: "Kassenz\u00e4hlung",
+        appTitle: "\u{1F4B0} Kassenz\u00e4hlung",
+        statusText: "Automatische Speicherung aktiv",
+        historyBtn: "Verlauf",
+        cassaforte: "\u{1F510} Tresor",
+        bevande: "\u{1F37A} Getr\u00e4nkekasse",
+        cassaforteDesc: "Scheine, M\u00fcnzrollen/-pakete und Einzelm\u00fcnzen",
+        bevandeDesc: "Scheine und Einzelm\u00fcnzen",
+        copy: "Kopieren",
+        clear: "Leeren",
+        historyTitle: "\u{1F4DC} Gespeicherte Z\u00e4hlungen",
+        exportCsv: "CSV exportieren",
+        back: "Zur\u00fcck",
+        footerCassaforte: "GESAMT TRESOR",
+        footerBevande: "GESAMT GETR\u00c4NKEKASSE",
+        saveToday: "Heute speichern",
+        emptyHistory: "Noch keine Z\u00e4hlungen gespeichert.",
+        load: "Laden",
+        delete: "L\u00f6schen",
+        histMeta: (cf, cb) => `Tresor: ${cf} \u2022 Getr\u00e4nke: ${cb}`,
+        toastLoaded: "Z\u00e4hlung geladen",
+        toastDeleted: "Gel\u00f6scht",
+        toastEmptyHistory: "Verlauf ist leer",
+        toastCsvExported: "CSV exportiert",
+        toastSaved: "Im Verlauf gespeichert",
+        toastCleared: "Kasse geleert",
+        toastCopied: "\u00dcbersicht kopiert",
+        toastCopyUnsupported: "Kopieren nicht unterst\u00fctzt",
+        copySummary: (cf, cb) => `Kassenz\u00e4hlung\nTresor: ${cf}\nGetr\u00e4nkekasse: ${cb}`,
+        csvHeader: ["Datum", "Gesamt Tresor", "Gesamt Getr\u00e4nkekasse"],
+        csvFile: "verlauf_kassenzaehlung.csv",
+        ariaMinus: "Verringern",
+        ariaPlus: "Erh\u00f6hen",
+        metaNote: "Schein",
+        metaSingle: "Einzelm\u00fcnze",
+        metaPack: (n, tot) => `${n} M\u00fcnzen = ${tot} \u20ac`,
+        labelNote: (v) => `${v} \u20ac`,
+        labelPack: (v) => `Paket ${v} \u20ac`,
+        labelCoin: (v) => `M\u00fcnze ${v} \u20ac`
+      }
+    };
+
+    const ITEM_DEFS = {
       cassaforte: [
-        { id: "b500",   label: "500 \u20ac",            unit: 500, meta: "Banconota" },
-        { id: "b200",   label: "200 \u20ac",            unit: 200, meta: "Banconota" },
-        { id: "b100",   label: "100 \u20ac",            unit: 100, meta: "Banconota" },
-        { id: "b50",    label: "50 \u20ac",             unit: 50,  meta: "Banconota" },
-        { id: "b20",    label: "20 \u20ac",             unit: 20,  meta: "Banconota" },
-        { id: "b10",    label: "10 \u20ac",             unit: 10,  meta: "Banconota" },
-        { id: "b5",     label: "5 \u20ac",              unit: 5,   meta: "Banconota" },
-        { id: "m2_p",   label: "Pacchetto 2,00 \u20ac", unit: 200, meta: "100 monete = 200 \u20ac" },
-        { id: "m1_p",   label: "Pacchetto 1,00 \u20ac", unit: 25,  meta: "25 monete = 25 \u20ac" },
-        { id: "m050_p", label: "Pacchetto 0,50 \u20ac", unit: 20,  meta: "40 monete = 20 \u20ac" },
-        { id: "m020_p", label: "Pacchetto 0,20 \u20ac", unit: 8,   meta: "40 monete = 8 \u20ac" },
-        { id: "m010_p", label: "Pacchetto 0,10 \u20ac", unit: 4,   meta: "40 monete = 4 \u20ac" },
-        { id: "m2_s",   label: "Moneta 2,00 \u20ac",    unit: 2,   meta: "Moneta singola" },
-        { id: "m1_s",   label: "Moneta 1,00 \u20ac",    unit: 1,   meta: "Moneta singola" },
-        { id: "m050_s", label: "Moneta 0,50 \u20ac",    unit: 0.5, meta: "Moneta singola" },
-        { id: "m020_s", label: "Moneta 0,20 \u20ac",    unit: 0.2, meta: "Moneta singola" },
-        { id: "m010_s", label: "Moneta 0,10 \u20ac",    unit: 0.1, meta: "Moneta singola" }
+        { id: "b500",   kind: "note", val: "500",  unit: 500 },
+        { id: "b200",   kind: "note", val: "200",  unit: 200 },
+        { id: "b100",   kind: "note", val: "100",  unit: 100 },
+        { id: "b50",    kind: "note", val: "50",   unit: 50 },
+        { id: "b20",    kind: "note", val: "20",   unit: 20 },
+        { id: "b10",    kind: "note", val: "10",   unit: 10 },
+        { id: "b5",     kind: "note", val: "5",    unit: 5 },
+        { id: "m2_p",   kind: "pack", val: "2,00", unit: 200, coins: 100, packEur: "200" },
+        { id: "m1_p",   kind: "pack", val: "1,00", unit: 25,  coins: 25,  packEur: "25" },
+        { id: "m050_p", kind: "pack", val: "0,50", unit: 20,  coins: 40,  packEur: "20" },
+        { id: "m020_p", kind: "pack", val: "0,20", unit: 8,   coins: 40,  packEur: "8" },
+        { id: "m010_p", kind: "pack", val: "0,10", unit: 4,   coins: 40,  packEur: "4" },
+        { id: "m2_s",   kind: "coin", val: "2,00", unit: 2 },
+        { id: "m1_s",   kind: "coin", val: "1,00", unit: 1 },
+        { id: "m050_s", kind: "coin", val: "0,50", unit: 0.5 },
+        { id: "m020_s", kind: "coin", val: "0,20", unit: 0.2 },
+        { id: "m010_s", kind: "coin", val: "0,10", unit: 0.1 }
       ],
       bevande: [
-        { id: "b500", label: "500 \u20ac",        unit: 500, meta: "Banconota" },
-        { id: "b200", label: "200 \u20ac",        unit: 200, meta: "Banconota" },
-        { id: "b100", label: "100 \u20ac",        unit: 100, meta: "Banconota" },
-        { id: "b50",  label: "50 \u20ac",         unit: 50,  meta: "Banconota" },
-        { id: "b20",  label: "20 \u20ac",         unit: 20,  meta: "Banconota" },
-        { id: "b10",  label: "10 \u20ac",         unit: 10,  meta: "Banconota" },
-        { id: "b5",   label: "5 \u20ac",          unit: 5,   meta: "Banconota" },
-        { id: "m2",   label: "Moneta 2,00 \u20ac",unit: 2,   meta: "Moneta singola" },
-        { id: "m1",   label: "Moneta 1,00 \u20ac",unit: 1,   meta: "Moneta singola" },
-        { id: "m050", label: "Moneta 0,50 \u20ac",unit: 0.5, meta: "Moneta singola" },
-        { id: "m020", label: "Moneta 0,20 \u20ac",unit: 0.2, meta: "Moneta singola" },
-        { id: "m010", label: "Moneta 0,10 \u20ac",unit: 0.1, meta: "Moneta singola" }
+        { id: "b500", kind: "note", val: "500",  unit: 500 },
+        { id: "b200", kind: "note", val: "200",  unit: 200 },
+        { id: "b100", kind: "note", val: "100",  unit: 100 },
+        { id: "b50",  kind: "note", val: "50",   unit: 50 },
+        { id: "b20",  kind: "note", val: "20",   unit: 20 },
+        { id: "b10",  kind: "note", val: "10",   unit: 10 },
+        { id: "b5",   kind: "note", val: "5",    unit: 5 },
+        { id: "m2",   kind: "coin", val: "2,00", unit: 2 },
+        { id: "m1",   kind: "coin", val: "1,00", unit: 1 },
+        { id: "m050", kind: "coin", val: "0,50", unit: 0.5 },
+        { id: "m020", kind: "coin", val: "0,20", unit: 0.2 },
+        { id: "m010", kind: "coin", val: "0,10", unit: 0.1 }
       ]
     };
 
     const STORAGE_DRAFT = "conteggio_cassa_draft_v3";
     const STORAGE_HIST  = "conteggio_cassa_history_v3";
+    const STORAGE_LANG  = "conteggio_cassa_lang_v1";
 
+    let lang = "it";
     let activeCash = "cassaforte";
     let showHistory = false;
     let draft = { cassaforte: {}, bevande: {} };
     let history = [];
+
+    function t() { return I18N[lang] || I18N.it; }
+
+    function itemLabel(it) {
+      const tr = t();
+      if (it.kind === "note") return tr.labelNote(it.val);
+      if (it.kind === "pack") return tr.labelPack(it.val);
+      return tr.labelCoin(it.val);
+    }
+    function itemMeta(it) {
+      const tr = t();
+      if (it.kind === "note") return tr.metaNote;
+      if (it.kind === "pack") return tr.metaPack(it.coins, it.packEur);
+      return tr.metaSingle;
+    }
 
     function safeGet(key, fallback) {
       try {
@@ -302,7 +471,7 @@
       try { localStorage.setItem(key, JSON.stringify(val)); } catch (_) {}
     }
     function fmtEur(n) {
-      return n.toLocaleString("it-IT", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " \u20ac";
+      return n.toLocaleString(t().locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " \u20ac";
     }
     function showToast(msg) {
       const el = document.getElementById("toast");
@@ -311,7 +480,7 @@
       setTimeout(() => el.classList.remove("show"), 1800);
     }
     function calcTotal(cash) {
-      return ITEMS[cash].reduce((sum, it) => sum + (Number(draft[cash][it.id] || 0) * it.unit), 0);
+      return ITEM_DEFS[cash].reduce((sum, it) => sum + (Number(draft[cash][it.id] || 0) * it.unit), 0);
     }
     function setQty(cash, id, val) {
       const clean = Math.max(0, Math.floor(Number(val) || 0));
@@ -320,43 +489,62 @@
       renderTotals();
       const input = document.querySelector(`input[data-cash="${cash}"][data-id="${id}"]`);
       if (input) input.value = clean;
-      const item = ITEMS[cash].find(x => x.id === id);
+      const item = ITEM_DEFS[cash].find(x => x.id === id);
       const totEl = document.querySelector(`[data-tot="${cash}-${id}"]`);
       if (totEl && item) totEl.textContent = fmtEur(clean * item.unit);
     }
     function renderTotals() {
+      const tr = t();
       const tCf = calcTotal("cassaforte");
       const tCb = calcTotal("bevande");
       document.getElementById("tabTotalCassaforte").textContent = fmtEur(tCf);
       document.getElementById("tabTotalBevande").textContent = fmtEur(tCb);
-      document.getElementById("footerLabel").textContent = activeCash === "cassaforte" ? "TOTALE CASSAFORTE" : "TOTALE CASSA BEVANDE";
+      document.getElementById("footerLabel").textContent = activeCash === "cassaforte" ? tr.footerCassaforte : tr.footerBevande;
       document.getElementById("footerTotal").textContent = fmtEur(activeCash === "cassaforte" ? tCf : tCb);
       document.getElementById("histCount").textContent = String(history.length);
     }
+    function applyStaticTranslations() {
+      const tr = t();
+      document.documentElement.lang = tr.htmlLang;
+      document.title = tr.pageTitle;
+      document.getElementById("appTitle").textContent = tr.appTitle;
+      document.getElementById("statusText").textContent = tr.statusText;
+      document.getElementById("histLabel").textContent = tr.historyBtn;
+      document.getElementById("tabTitleCassaforte").textContent = tr.cassaforte;
+      document.getElementById("tabTitleBevande").textContent = tr.bevande;
+      document.getElementById("copyLabel").textContent = tr.copy;
+      document.getElementById("clearLabel").textContent = tr.clear;
+      document.getElementById("historyTitle").textContent = tr.historyTitle;
+      document.getElementById("exportLabel").textContent = tr.exportCsv;
+      document.getElementById("backLabel").textContent = tr.back;
+      document.getElementById("saveLabel").textContent = tr.saveToday;
+      document.getElementById("langIt").classList.toggle("active", lang === "it");
+      document.getElementById("langDe").classList.toggle("active", lang === "de");
+    }
     function renderRows() {
+      const tr = t();
+      applyStaticTranslations();
       document.body.classList.toggle("theme-bevande", activeCash === "bevande");
       document.getElementById("tabCassaforte").classList.toggle("active", activeCash === "cassaforte");
       document.getElementById("tabBevande").classList.toggle("active", activeCash === "bevande");
-      document.getElementById("sectionTitle").textContent = activeCash === "cassaforte" ? "Cassaforte" : "Cassa Bevande";
-      document.getElementById("sectionDesc").textContent = activeCash === "cassaforte"
-        ? "Banconote, pacchetti monete e monete singole"
-        : "Banconote e monete singole";
+      document.getElementById("sectionTitle").textContent = activeCash === "cassaforte" ? tr.cassaforte : tr.bevande;
+      document.getElementById("sectionDesc").textContent = activeCash === "cassaforte" ? tr.cassaforteDesc : tr.bevandeDesc;
 
       const container = document.getElementById("rowsContainer");
       container.innerHTML = "";
-      for (const it of ITEMS[activeCash]) {
+      for (const it of ITEM_DEFS[activeCash]) {
         const qty = Number(draft[activeCash][it.id] || 0);
         const row = document.createElement("div");
         row.className = "row";
         row.innerHTML = `
           <div>
-            <div class="label">${it.label}</div>
-            <div class="meta">${it.meta}</div>
+            <div class="label">${itemLabel(it)}</div>
+            <div class="meta">${itemMeta(it)}</div>
           </div>
           <div class="stepper">
-            <button class="step-btn" type="button" aria-label="Diminuisci">&#8722;</button>
+            <button class="step-btn" type="button" aria-label="${tr.ariaMinus}">&#8722;</button>
             <input type="number" min="0" step="1" inputmode="numeric" value="${qty}" data-cash="${activeCash}" data-id="${it.id}" />
-            <button class="step-btn" type="button" aria-label="Aumenta">+</button>
+            <button class="step-btn" type="button" aria-label="${tr.ariaPlus}">+</button>
           </div>
           <div class="row-total" data-tot="${activeCash}-${it.id}">${fmtEur(qty * it.unit)}</div>
         `;
@@ -369,9 +557,10 @@
       renderTotals();
     }
     function renderHistory() {
+      const tr = t();
       const list = document.getElementById("historyList");
       if (!history.length) {
-        list.innerHTML = '<div class="meta">Nessun conteggio salvato ancora.</div>';
+        list.innerHTML = `<div class="meta">${tr.emptyHistory}</div>`;
         return;
       }
       list.innerHTML = "";
@@ -381,11 +570,11 @@
         div.innerHTML = `
           <div>
             <div style="font-weight:700;">${entry.date}</div>
-            <div class="meta">Cassaforte: ${fmtEur(entry.totalCassaforte)} &bull; Bevande: ${fmtEur(entry.totalBevande)}</div>
+            <div class="meta">${tr.histMeta(fmtEur(entry.totalCassaforte), fmtEur(entry.totalBevande))}</div>
           </div>
           <div class="actions">
-            <button class="btn btn-primary" type="button">Carica</button>
-            <button class="btn btn-danger" type="button">Elimina</button>
+            <button class="btn btn-primary" type="button">${tr.load}</button>
+            <button class="btn btn-danger" type="button">${tr.delete}</button>
           </div>
         `;
         const [btnLoad, btnDel] = div.querySelectorAll("button");
@@ -395,14 +584,14 @@
           showHistory = false;
           toggleViews();
           renderRows();
-          showToast("Conteggio caricato");
+          showToast(t().toastLoaded);
         });
         btnDel.addEventListener("click", () => {
           history.splice(idx, 1);
           safeSet(STORAGE_HIST, history);
           renderHistory();
           renderTotals();
-          showToast("Eliminato");
+          showToast(t().toastDeleted);
         });
         list.appendChild(div);
       });
@@ -413,13 +602,18 @@
       if (showHistory) renderHistory();
     }
     function exportCsv() {
-      if (!history.length) { showToast("Storico vuoto"); return; }
+      const tr = t();
+      if (!history.length) { showToast(tr.toastEmptyHistory); return; }
       const sep = ";";
-      const header = ["Data", "Totale Cassaforte", "Totale Cassa Bevande", ...ITEMS.cassaforte.map(i => "CF " + i.label), ...ITEMS.bevande.map(i => "CB " + i.label)];
+      const header = [
+        ...tr.csvHeader,
+        ...ITEM_DEFS.cassaforte.map(i => "CF " + itemLabel(i)),
+        ...ITEM_DEFS.bevande.map(i => "CB " + itemLabel(i))
+      ];
       const lines = [header.join(sep)];
       for (const h of history) {
-        const cfVals = ITEMS.cassaforte.map(i => Number(h.data.cassaforte?.[i.id] || 0));
-        const cbVals = ITEMS.bevande.map(i => Number(h.data.bevande?.[i.id] || 0));
+        const cfVals = ITEM_DEFS.cassaforte.map(i => Number(h.data.cassaforte?.[i.id] || 0));
+        const cbVals = ITEM_DEFS.bevande.map(i => Number(h.data.bevande?.[i.id] || 0));
         const row = [
           `"${h.date}"`,
           Number(h.totalCassaforte || 0).toFixed(2).replace(".", ","),
@@ -434,16 +628,28 @@
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = "storico_conteggio_cassa.csv";
+      a.download = tr.csvFile;
       a.click();
       URL.revokeObjectURL(url);
-      showToast("CSV esportato");
+      showToast(tr.toastCsvExported);
+    }
+    function setLang(newLang) {
+      lang = newLang === "de" ? "de" : "it";
+      try { localStorage.setItem(STORAGE_LANG, lang); } catch (_) {}
+      renderRows();
+      if (showHistory) renderHistory();
     }
 
     document.addEventListener("DOMContentLoaded", () => {
+      try {
+        const savedLang = localStorage.getItem(STORAGE_LANG);
+        if (savedLang === "de" || savedLang === "it") lang = savedLang;
+      } catch (_) {}
       draft = safeGet(STORAGE_DRAFT, { cassaforte: {}, bevande: {} });
       history = safeGet(STORAGE_HIST, []);
 
+      document.getElementById("langIt").addEventListener("click", () => setLang("it"));
+      document.getElementById("langDe").addEventListener("click", () => setLang("de"));
       document.getElementById("tabCassaforte").addEventListener("click", () => { activeCash = "cassaforte"; showHistory = false; toggleViews(); renderRows(); });
       document.getElementById("tabBevande").addEventListener("click", () => { activeCash = "bevande"; showHistory = false; toggleViews(); renderRows(); });
       document.getElementById("btnToggleHistory").addEventListener("click", () => { showHistory = !showHistory; toggleViews(); });
@@ -452,7 +658,7 @@
 
       document.getElementById("btnSave").addEventListener("click", () => {
         const entry = {
-          date: new Date().toLocaleString("it-IT"),
+          date: new Date().toLocaleString(t().locale),
           totalCassaforte: calcTotal("cassaforte"),
           totalBevande: calcTotal("bevande"),
           data: JSON.parse(JSON.stringify(draft))
@@ -460,22 +666,22 @@
         history.unshift(entry);
         safeSet(STORAGE_HIST, history);
         renderTotals();
-        showToast("Salvato nello storico");
+        showToast(t().toastSaved);
       });
 
       document.getElementById("btnClear").addEventListener("click", () => {
         draft[activeCash] = {};
         safeSet(STORAGE_DRAFT, draft);
         renderRows();
-        showToast("Cassa azzerata");
+        showToast(t().toastCleared);
       });
 
       document.getElementById("btnCopy").addEventListener("click", async () => {
         const tCf = fmtEur(calcTotal("cassaforte"));
         const tCb = fmtEur(calcTotal("bevande"));
-        const text = `Conteggio Cassa\nCassaforte: ${tCf}\nCassa Bevande: ${tCb}`;
-        try { await navigator.clipboard.writeText(text); showToast("Riepilogo copiato"); }
-        catch (_) { showToast("Copia non supportata"); }
+        const text = t().copySummary(tCf, tCb);
+        try { await navigator.clipboard.writeText(text); showToast(t().toastCopied); }
+        catch (_) { showToast(t().toastCopyUnsupported); }
       });
 
       renderRows();
