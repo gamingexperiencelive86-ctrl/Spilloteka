@@ -188,34 +188,34 @@
   <div class="topbar">
     <div class="topbar-row">
       <div>
-        <h1>💰 Conteggio Cassa</h1>
+        <h1>&#128176; Conteggio Cassa</h1>
         <div class="sub" id="statusText">Salvataggio automatico attivo</div>
       </div>
-      <button class="btn btn-light" id="btnToggleHistory" type="button">📜 Storico (<span id="histCount">0</span>)</button>
+      <button class="btn btn-light" id="btnToggleHistory" type="button">&#128220; Storico (<span id="histCount">0</span>)</button>
     </div>
   </div>
 
   <div class="container">
     <div class="tabs">
       <button class="tab active" id="tabCassaforte" type="button">
-        <div class="tab-title">🔐 Cassaforte</div>
-        <div class="tab-total" id="tabTotalCassaforte">0,00 €</div>
+        <div class="tab-title">&#128272; Cassaforte</div>
+        <div class="tab-total" id="tabTotalCassaforte">0,00 &euro;</div>
       </button>
       <button class="tab" id="tabBevande" type="button">
-        <div class="tab-title">🍹 Cassa Bevande</div>
-        <div class="tab-total" id="tabTotalBevande">0,00 €</div>
+        <div class="tab-title">&#127865; Cassa Bevande</div>
+        <div class="tab-total" id="tabTotalBevande">0,00 &euro;</div>
       </button>
     </div>
 
     <div class="card" id="counterView">
       <div class="section-head">
         <div>
-          <div style="font-weight:800;" id="sectionTitle">🔐 Cassaforte</div>
+          <div style="font-weight:800;" id="sectionTitle">&#128272; Cassaforte</div>
           <div class="meta" id="sectionDesc">Banconote, pacchetti monete e monete singole</div>
         </div>
         <div class="actions">
-          <button class="btn btn-primary" id="btnCopy" type="button">📋 Copia</button>
-          <button class="btn btn-danger" id="btnClear" type="button">🧹 Azzera</button>
+          <button class="btn btn-primary" id="btnCopy" type="button">&#128203; Copia</button>
+          <button class="btn btn-danger" id="btnClear" type="button">&#129529; Azzera</button>
         </div>
       </div>
       <div id="rowsContainer"></div>
@@ -223,10 +223,10 @@
 
     <div class="card hidden" id="historyView">
       <div class="section-head">
-        <div style="font-weight:800;">📜 Storico salvataggi</div>
+        <div style="font-weight:800;">&#128220; Storico salvataggi</div>
         <div class="actions">
-          <button class="btn btn-primary" id="btnExportCsv" type="button">📥 Esporta CSV</button>
-          <button class="btn btn-light" style="color:#1f2933;background:#e4e7eb;" id="btnBackToCounter" type="button">↩️ Torna</button>
+          <button class="btn btn-primary" id="btnExportCsv" type="button">&#128229; Esporta CSV</button>
+          <button class="btn btn-light" style="color:#1f2933;background:#e4e7eb;" id="btnBackToCounter" type="button">&#8617;&#65039; Torna</button>
         </div>
       </div>
       <div id="historyList"></div>
@@ -237,9 +237,9 @@
     <div class="footer-inner">
       <div>
         <div class="total-label" id="footerLabel">TOTALE CASSAFORTE</div>
-        <div class="total-val" id="footerTotal">0,00 €</div>
+        <div class="total-val" id="footerTotal">0,00 &euro;</div>
       </div>
-      <button class="btn btn-primary" style="padding:12px 18px;font-size:0.95rem;" id="btnSave" type="button">💾 Salva oggi</button>
+      <button class="btn btn-primary" style="padding:12px 18px;font-size:0.95rem;" id="btnSave" type="button">&#128190; Salva oggi</button>
     </div>
   </div>
 
@@ -248,42 +248,42 @@
   <script>
     const ITEMS = {
       cassaforte: [
-        { id: "b500",   label: "💶 500 €",     unit: 500, meta: "Banconota" },
-        { id: "b200",   label: "💶 200 €",     unit: 200, meta: "Banconota" },
-        { id: "b100",   label: "💶 100 €",     unit: 100, meta: "Banconota" },
-        { id: "b50",    label: "💶 50 €",      unit: 50,  meta: "Banconota" },
-        { id: "b20",    label: "💶 20 €",      unit: 20,  meta: "Banconota" },
-        { id: "b10",    label: "💶 10 €",      unit: 10,  meta: "Banconota" },
-        { id: "b5",     label: "💶 5 €",       unit: 5,   meta: "Banconota" },
-        { id: "m2_p",   label: "📦 2,00 €",    unit: 200, meta: "Pacchetto: 100 monete = 200 €" },
-        { id: "m1_p",   label: "📦 1,00 €",    unit: 25,  meta: "Pacchetto: 25 monete = 25 €" },
-        { id: "m050_p", label: "📦 0,50 €",    unit: 20,  meta: "Pacchetto: 40 monete = 20 €" },
-        { id: "m020_p", label: "📦 0,20 €",    unit: 8,   meta: "Pacchetto: 40 monete = 8 €" },
-        { id: "m010_p", label: "📦 0,10 €",    unit: 4,   meta: "Pacchetto: 40 monete = 4 €" },
-        { id: "m2_s",   label: "🪙 2,00 €",    unit: 2,   meta: "Moneta singola" },
-        { id: "m1_s",   label: "🪙 1,00 €",    unit: 1,   meta: "Moneta singola" },
-        { id: "m050_s", label: "🪙 0,50 €",    unit: 0.5, meta: "Moneta singola" },
-        { id: "m020_s", label: "🪙 0,20 €",    unit: 0.2, meta: "Moneta singola" },
-        { id: "m010_s", label: "🪙 0,10 €",    unit: 0.1, meta: "Moneta singola" },
+        { id: "b500",   label: "500 \u20ac",            unit: 500, meta: "Banconota" },
+        { id: "b200",   label: "200 \u20ac",            unit: 200, meta: "Banconota" },
+        { id: "b100",   label: "100 \u20ac",            unit: 100, meta: "Banconota" },
+        { id: "b50",    label: "50 \u20ac",             unit: 50,  meta: "Banconota" },
+        { id: "b20",    label: "20 \u20ac",             unit: 20,  meta: "Banconota" },
+        { id: "b10",    label: "10 \u20ac",             unit: 10,  meta: "Banconota" },
+        { id: "b5",     label: "5 \u20ac",              unit: 5,   meta: "Banconota" },
+        { id: "m2_p",   label: "Pacchetto 2,00 \u20ac", unit: 200, meta: "100 monete = 200 \u20ac" },
+        { id: "m1_p",   label: "Pacchetto 1,00 \u20ac", unit: 25,  meta: "25 monete = 25 \u20ac" },
+        { id: "m050_p", label: "Pacchetto 0,50 \u20ac", unit: 20,  meta: "40 monete = 20 \u20ac" },
+        { id: "m020_p", label: "Pacchetto 0,20 \u20ac", unit: 8,   meta: "40 monete = 8 \u20ac" },
+        { id: "m010_p", label: "Pacchetto 0,10 \u20ac", unit: 4,   meta: "40 monete = 4 \u20ac" },
+        { id: "m2_s",   label: "Moneta 2,00 \u20ac",    unit: 2,   meta: "Moneta singola" },
+        { id: "m1_s",   label: "Moneta 1,00 \u20ac",    unit: 1,   meta: "Moneta singola" },
+        { id: "m050_s", label: "Moneta 0,50 \u20ac",    unit: 0.5, meta: "Moneta singola" },
+        { id: "m020_s", label: "Moneta 0,20 \u20ac",    unit: 0.2, meta: "Moneta singola" },
+        { id: "m010_s", label: "Moneta 0,10 \u20ac",    unit: 0.1, meta: "Moneta singola" }
       ],
       bevande: [
-        { id: "b500", label: "💶 500 €", unit: 500,  meta: "Banconota" },
-        { id: "b200", label: "💶 200 €", unit: 200,  meta: "Banconota" },
-        { id: "b100", label: "💶 100 €", unit: 100,  meta: "Banconota" },
-        { id: "b50",  label: "💶 50 €",  unit: 50,   meta: "Banconota" },
-        { id: "b20",  label: "💶 20 €",  unit: 20,   meta: "Banconota" },
-        { id: "b10",  label: "💶 10 €",  unit: 10,   meta: "Banconota" },
-        { id: "b5",   label: "💶 5 €",   unit: 5,    meta: "Banconota" },
-        { id: "m2",   label: "🪙 2,00 €", unit: 2,    meta: "Moneta singola" },
-        { id: "m1",   label: "🪙 1,00 €", unit: 1,    meta: "Moneta singola" },
-        { id: "m050", label: "🪙 0,50 €", unit: 0.5,  meta: "Moneta singola" },
-        { id: "m020", label: "🪙 0,20 €", unit: 0.2,  meta: "Moneta singola" },
-        { id: "m010", label: "🪙 0,10 €", unit: 0.1,  meta: "Moneta singola" },
+        { id: "b500", label: "500 \u20ac",        unit: 500, meta: "Banconota" },
+        { id: "b200", label: "200 \u20ac",        unit: 200, meta: "Banconota" },
+        { id: "b100", label: "100 \u20ac",        unit: 100, meta: "Banconota" },
+        { id: "b50",  label: "50 \u20ac",         unit: 50,  meta: "Banconota" },
+        { id: "b20",  label: "20 \u20ac",         unit: 20,  meta: "Banconota" },
+        { id: "b10",  label: "10 \u20ac",         unit: 10,  meta: "Banconota" },
+        { id: "b5",   label: "5 \u20ac",          unit: 5,   meta: "Banconota" },
+        { id: "m2",   label: "Moneta 2,00 \u20ac",unit: 2,   meta: "Moneta singola" },
+        { id: "m1",   label: "Moneta 1,00 \u20ac",unit: 1,   meta: "Moneta singola" },
+        { id: "m050", label: "Moneta 0,50 \u20ac",unit: 0.5, meta: "Moneta singola" },
+        { id: "m020", label: "Moneta 0,20 \u20ac",unit: 0.2, meta: "Moneta singola" },
+        { id: "m010", label: "Moneta 0,10 \u20ac",unit: 0.1, meta: "Moneta singola" }
       ]
     };
 
-    const STORAGE_DRAFT = "conteggio_cassa_draft_v1";
-    const STORAGE_HIST  = "conteggio_cassa_history_v1";
+    const STORAGE_DRAFT = "conteggio_cassa_draft_v3";
+    const STORAGE_HIST  = "conteggio_cassa_history_v3";
 
     let activeCash = "cassaforte";
     let showHistory = false;
@@ -302,7 +302,7 @@
       try { localStorage.setItem(key, JSON.stringify(val)); } catch (_) {}
     }
     function fmtEur(n) {
-      return n.toLocaleString("it-IT", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " €";
+      return n.toLocaleString("it-IT", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " \u20ac";
     }
     function showToast(msg) {
       const el = document.getElementById("toast");
@@ -337,7 +337,7 @@
       document.body.classList.toggle("theme-bevande", activeCash === "bevande");
       document.getElementById("tabCassaforte").classList.toggle("active", activeCash === "cassaforte");
       document.getElementById("tabBevande").classList.toggle("active", activeCash === "bevande");
-      document.getElementById("sectionTitle").textContent = activeCash === "cassaforte" ? "🔐 Cassaforte" : "🍹 Cassa Bevande";
+      document.getElementById("sectionTitle").textContent = activeCash === "cassaforte" ? "Cassaforte" : "Cassa Bevande";
       document.getElementById("sectionDesc").textContent = activeCash === "cassaforte"
         ? "Banconote, pacchetti monete e monete singole"
         : "Banconote e monete singole";
@@ -354,7 +354,7 @@
             <div class="meta">${it.meta}</div>
           </div>
           <div class="stepper">
-            <button class="step-btn" type="button" aria-label="Diminuisci">−</button>
+            <button class="step-btn" type="button" aria-label="Diminuisci">&#8722;</button>
             <input type="number" min="0" step="1" inputmode="numeric" value="${qty}" data-cash="${activeCash}" data-id="${it.id}" />
             <button class="step-btn" type="button" aria-label="Aumenta">+</button>
           </div>
@@ -380,8 +380,8 @@
         div.className = "history-item";
         div.innerHTML = `
           <div>
-            <div style="font-weight:700;">📅 ${entry.date}</div>
-            <div class="meta">🔐 Cassaforte: ${fmtEur(entry.totalCassaforte)} • 🍹 Bevande: ${fmtEur(entry.totalBevande)}</div>
+            <div style="font-weight:700;">${entry.date}</div>
+            <div class="meta">Cassaforte: ${fmtEur(entry.totalCassaforte)} &bull; Bevande: ${fmtEur(entry.totalBevande)}</div>
           </div>
           <div class="actions">
             <button class="btn btn-primary" type="button">Carica</button>
@@ -429,8 +429,8 @@
         ];
         lines.push(row.join(sep));
       }
-      const blob = new Blob(["﻿" + lines.join("
-")], { type: "text/csv;charset=utf-8;" });
+      const bom = "\uFEFF";
+      const blob = new Blob([bom + lines.join("\n")], { type: "text/csv;charset=utf-8;" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
@@ -473,9 +473,7 @@
       document.getElementById("btnCopy").addEventListener("click", async () => {
         const tCf = fmtEur(calcTotal("cassaforte"));
         const tCb = fmtEur(calcTotal("bevande"));
-        const text = `Conteggio Cassa
-🔐 Cassaforte: ${tCf}
-🍹 Cassa Bevande: ${tCb}`;
+        const text = `Conteggio Cassa\nCassaforte: ${tCf}\nCassa Bevande: ${tCb}`;
         try { await navigator.clipboard.writeText(text); showToast("Riepilogo copiato"); }
         catch (_) { showToast("Copia non supportata"); }
       });
