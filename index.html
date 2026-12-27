@@ -474,6 +474,7 @@
         toastCopyUnsupported: "Copia non supportata",
         copySummary: (cf, cb) => `Conteggio Cassa\nCassaforte: ${cf}\nCassa Bevande: ${cb}`,
         pdfTitle: "\u{1F4CA} Resoconto Conteggio Cassa",
+        pdfFilePrefix: "resoconto-cassa-it",
         pdfEmptyBox: "Nessuna voce inserita",
         ariaMinus: "Diminuisci",
         ariaPlus: "Aumenta",
@@ -521,6 +522,7 @@
         toastCopyUnsupported: "Kopieren nicht unterst\u00fctzt",
         copySummary: (cf, cb) => `Kassenz\u00e4hlung\nTresor: ${cf}\nGetr\u00e4nkekasse: ${cb}`,
         pdfTitle: "\u{1F4CA} Kassenz\u00e4hlung Bericht",
+        pdfFilePrefix: "kassenbericht-de",
         pdfEmptyBox: "Keine Positionen",
         ariaMinus: "Verringern",
         ariaPlus: "Erh\u00f6hen",
@@ -579,16 +581,25 @@
     let draft = { cassaforte: {}, bevande: {} };
     let history = [];
 
-    function t() { return I18N[lang] || I18N.it; }
-
-    function itemLabel(it) {
-      const tr = t();
-      if (it.kind === "note") return tr.labelNote(it.val);
-      if (it.kind === "pack") return tr.labelPack(it.val);
-      return tr.labelCoin(it.val);
+    function t(targetLang) {
+      const code = targetLang || lang;
+      return I18N[code] || I18N.it;
     }
-    function itemMeta(it) {
-      const tr = t();
+
+    function formatValueByLang(valStr, targetLang) {
+      const code = targetLang || lang;
+      return code === "de" ? String(valStr).replace(".", ",") : String(valStr).replace(".", ",");
+    }
+
+    function itemLabel(it, targetLang) {
+      const tr = t(targetLang);
+      const val = formatValueByLang(it.val, targetLang);
+      if (it.kind === "note") return tr.labelNote(val);
+      if (it.kind === "pack") return tr.labelPack(val);
+      return tr.labelCoin(val);
+    }
+    function itemMeta(it, targetLang) {
+      const tr = t(targetLang);
       if (it.kind === "note") return tr.metaNote;
       if (it.kind === "pack") return tr.metaPack(it.coins, it.packEur);
       return tr.metaSingle;
@@ -605,8 +616,16 @@
     function safeSet(key, val) {
       try { localStorage.setItem(key, JSON.stringify(val)); } catch (_) {}
     }
-    function fmtEur(n) {
-      return Number(n || 0).toLocaleString(t().locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " \u20ac";
+    function fmtEur(n, targetLang) {
+      const tr = t(targetLang);
+      return Number(n || 0).toLocaleString(tr.locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " \u20ac";
+    }
+    function formatEntryDate(entry, targetLang) {
+      const tr = t(targetLang);
+      if (entry && entry.timestamp) {
+        return new Date(entry.timestamp).toLocaleString(tr.locale);
+      }
+      return entry && entry.date ? entry.date : new Date().toLocaleString(tr.locale);
     }
     function showToast(msg) {
       const el = document.getElementById("toast");
@@ -702,9 +721,10 @@
       history.forEach((entry, idx) => {
         const div = document.createElement("div");
         div.className = "history-item";
+        const displayDate = formatEntryDate(entry);
         div.innerHTML = `
           <div>
-            <div style="font-weight:700;">${entry.date}</div>
+            <div style="font-weight:700;">${escapeHtml(displayDate)}</div>
             <div class="meta">${tr.histMeta(fmtEur(entry.totalCassaforte), fmtEur(entry.totalBevande))}</div>
           </div>
           <div class="actions">
@@ -743,16 +763,17 @@
         .replace(/>/g, "&gt;")
         .replace(/"/g, "&quot;");
     }
-    function buildCashTableRows(cashKey, dataObj, tr) {
+    function buildCashTableRows(cashKey, dataObj, reportLang) {
+      const tr = t(reportLang);
       const rows = [];
       for (const it of ITEM_DEFS[cashKey]) {
         const q = Number(dataObj?.[it.id] || 0);
         if (q > 0) {
           rows.push(`
             <tr>
-              <td>${escapeHtml(itemLabel(it))}</td>
+              <td>${escapeHtml(itemLabel(it, reportLang))}</td>
               <td class="qty">&times;${q}</td>
-              <td class="amt">${escapeHtml(fmtEur(q * it.unit))}</td>
+              <td class="amt">${escapeHtml(fmtEur(q * it.unit, reportLang))}</td>
             </tr>
           `);
         }
@@ -763,7 +784,8 @@
       return `<table class="pdf-table"><tbody>${rows.join("")}</tbody></table>`;
     }
     async function exportPdfReport() {
-      const tr = t();
+      const reportLang = lang === "de" ? "de" : "it";
+      const tr = t(reportLang);
       if (!history.length) { showToast(tr.toastEmptyHistory); return; }
       if (typeof window.html2pdf !== "function") {
         showToast(tr.toastPdfError);
@@ -779,22 +801,22 @@
       const cardsHtml = history.map((h) => `
         <div class="pdf-card">
           <div class="pdf-card-head">
-            &#128197; ${escapeHtml(h.date)}
+            &#128197; ${escapeHtml(formatEntryDate(h, reportLang))}
           </div>
           <div class="pdf-grid">
             <div class="pdf-box cf">
               <div class="pdf-box-title">
                 <span>&#128272; ${escapeHtml(tr.cassafortePlain)}</span>
-                <span>${escapeHtml(fmtEur(h.totalCassaforte))}</span>
+                <span>${escapeHtml(fmtEur(h.totalCassaforte, reportLang))}</span>
               </div>
-              ${buildCashTableRows("cassaforte", h.data?.cassaforte, tr)}
+              ${buildCashTableRows("cassaforte", h.data?.cassaforte, reportLang)}
             </div>
             <div class="pdf-box cb">
               <div class="pdf-box-title">
                 <span>&#127865; ${escapeHtml(tr.bevandePlain)}</span>
-                <span>${escapeHtml(fmtEur(h.totalBevande))}</span>
+                <span>${escapeHtml(fmtEur(h.totalBevande, reportLang))}</span>
               </div>
-              ${buildCashTableRows("bevande", h.data?.bevande, tr)}
+              ${buildCashTableRows("bevande", h.data?.bevande, reportLang)}
             </div>
           </div>
         </div>
@@ -805,7 +827,7 @@
       holder.style.left = "-9999px";
       holder.style.top = "0";
       holder.innerHTML = `
-        <div class="pdf-wrapper" id="pdfRenderTarget">
+        <div class="pdf-wrapper" id="pdfRenderTarget" lang="${tr.htmlLang}">
           <div class="pdf-main-head">
             <h2>${escapeHtml(tr.pdfTitle)}</h2>
             <span>&#128338; ${escapeHtml(generatedAt)}</span>
@@ -816,7 +838,7 @@
       document.body.appendChild(holder);
 
       const dateSlug = new Date().toISOString().slice(0, 10);
-      const filename = `conteggio-cassa-${dateSlug}.pdf`;
+      const filename = `${tr.pdfFilePrefix}-${dateSlug}.pdf`;
 
       try {
         const target = holder.querySelector("#pdfRenderTarget");
@@ -863,8 +885,10 @@
       document.getElementById("btnExportPdf").addEventListener("click", exportPdfReport);
 
       document.getElementById("btnSave").addEventListener("click", () => {
+        const now = new Date();
         const entry = {
-          date: new Date().toLocaleString(t().locale),
+          timestamp: now.toISOString(),
+          date: now.toLocaleString(t().locale),
           totalCassaforte: calcTotal("cassaforte"),
           totalBevande: calcTotal("bevande"),
           data: JSON.parse(JSON.stringify(draft))
