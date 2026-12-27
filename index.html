@@ -24,6 +24,10 @@
       --accent-btn: #2e7d67;
     }
     * { box-sizing: border-box; }
+    html, body {
+      max-width: 100%;
+      overflow-x: hidden;
+    }
     body {
       margin: 0;
       font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
@@ -34,7 +38,7 @@
     .topbar {
       background: var(--accent);
       color: #fff;
-      padding: 14px 16px;
+      padding: 12px 14px;
       position: sticky;
       top: 0;
       z-index: 20;
@@ -42,21 +46,27 @@
     }
     .topbar-row {
       display: flex;
+      flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
       max-width: 720px;
       margin: 0 auto;
+    }
+    .topbar-title-wrap {
+      min-width: 0;
+      flex: 1 1 auto;
     }
     .topbar-right {
       display: flex;
       align-items: center;
       gap: 6px;
       flex-shrink: 0;
+      margin-left: auto;
     }
     .lang-switch {
       display: inline-flex;
-      background: rgba(0,0,0,0.18);
+      background: rgba(0,0,0,0.22);
       padding: 2px;
       border-radius: 999px;
       gap: 2px;
@@ -66,15 +76,15 @@
       background: transparent;
       color: #fff;
       border-radius: 999px;
-      padding: 4px 8px;
-      font-size: 0.78rem;
+      padding: 4px 7px;
+      font-size: 0.74rem;
       font-weight: 700;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       gap: 4px;
       line-height: 1;
-      opacity: 0.82;
+      opacity: 0.85;
       transition: all 0.15s ease;
     }
     .lang-btn.active {
@@ -84,22 +94,23 @@
       box-shadow: 0 1px 4px rgba(0,0,0,0.2);
     }
     .flag-svg {
-      width: 18px;
-      height: 12px;
+      width: 16px;
+      height: 11px;
       border-radius: 2px;
       overflow: hidden;
       flex-shrink: 0;
       box-shadow: 0 0 0 1px rgba(0,0,0,0.18);
     }
-    h1 { margin: 0; font-size: 1.12rem; }
-    .sub { font-size: 0.76rem; opacity: 0.9; margin-top: 2px; }
+    h1 { margin: 0; font-size: 1.05rem; line-height: 1.15; }
+    .sub { font-size: 0.72rem; opacity: 0.9; margin-top: 2px; line-height: 1.2; }
     .btn {
       border: none;
       border-radius: 10px;
-      padding: 8px 11px;
+      padding: 7px 10px;
       font-weight: 600;
-      font-size: 0.84rem;
+      font-size: 0.8rem;
       cursor: pointer;
+      white-space: nowrap;
     }
     .btn-light { background: rgba(255,255,255,0.16); color: #fff; }
     .btn-primary { background: var(--accent-btn); color: #fff; }
@@ -118,13 +129,14 @@
       padding: 12px;
       text-align: left;
       cursor: pointer;
+      min-width: 0;
     }
     .tab.active {
       border-color: var(--accent);
       background: var(--accent-soft);
     }
-    .tab-title { font-weight: 700; font-size: 0.95rem; }
-    .tab-total { font-size: 1.15rem; font-weight: 800; color: var(--accent); margin-top: 4px; }
+    .tab-title { font-weight: 700; font-size: 0.92rem; }
+    .tab-total { font-size: 1.12rem; font-weight: 800; color: var(--accent); margin-top: 4px; }
     .card {
       background: var(--card);
       border: 1px solid var(--border);
@@ -144,30 +156,30 @@
     .row {
       display: grid;
       grid-template-columns: 1fr auto auto;
-      gap: 10px;
+      gap: 8px;
       align-items: center;
-      padding: 10px 6px;
+      padding: 10px 4px;
       border-top: 1px solid var(--border);
     }
     .row:first-child { border-top: none; }
-    .label { font-weight: 700; font-size: 0.98rem; }
-    .meta { font-size: 0.78rem; color: var(--muted); }
-    .stepper { display: flex; align-items: center; gap: 6px; }
+    .label { font-weight: 700; font-size: 0.95rem; }
+    .meta { font-size: 0.76rem; color: var(--muted); }
+    .stepper { display: flex; align-items: center; gap: 5px; }
     .step-btn {
-      width: 36px;
-      height: 36px;
+      width: 34px;
+      height: 34px;
       border-radius: 10px;
       border: 1px solid var(--border);
       background: #f8fafc;
-      font-size: 1.15rem;
+      font-size: 1.1rem;
       font-weight: 700;
       cursor: pointer;
     }
     input[type="number"] {
-      width: 68px;
-      height: 36px;
+      width: 60px;
+      height: 34px;
       text-align: center;
-      font-size: 1rem;
+      font-size: 0.98rem;
       font-weight: 700;
       background: var(--input-bg);
       border: 1.5px solid var(--input-border);
@@ -175,10 +187,11 @@
       color: #0b3d91;
     }
     .row-total {
-      min-width: 82px;
+      min-width: 76px;
       text-align: right;
       font-weight: 800;
-      font-size: 0.98rem;
+      font-size: 0.95rem;
+      white-space: nowrap;
     }
     .footer-bar {
       position: fixed;
@@ -196,8 +209,13 @@
       align-items: center;
       gap: 10px;
     }
-    .total-label { font-size: 0.75rem; color: var(--muted); font-weight: 700; text-transform: uppercase; }
-    .total-val { font-size: 1.4rem; font-weight: 900; color: var(--accent); }
+    .total-label { font-size: 0.72rem; color: var(--muted); font-weight: 700; text-transform: uppercase; }
+    .total-val { font-size: 1.28rem; font-weight: 900; color: var(--accent); white-space: nowrap; }
+    .save-btn {
+      padding: 11px 15px;
+      font-size: 0.9rem;
+      flex-shrink: 0;
+    }
     .history-item {
       border: 1px solid var(--border);
       border-radius: 12px;
@@ -225,12 +243,21 @@
     }
     .toast.show { opacity: 1; }
     .hidden { display: none; }
+    @media (max-width: 420px) {
+      .topbar-row { gap: 6px; }
+      .lang-btn { padding: 4px 6px; font-size: 0.72rem; }
+      .btn { padding: 7px 8px; font-size: 0.76rem; }
+      input[type="number"] { width: 54px; }
+      .step-btn { width: 32px; height: 32px; }
+      .row-total { min-width: 68px; font-size: 0.9rem; }
+      .total-val { font-size: 1.15rem; }
+    }
   </style>
 </head>
 <body>
   <div class="topbar">
     <div class="topbar-row">
-      <div>
+      <div class="topbar-title-wrap">
         <h1 id="appTitle">&#128176; Conteggio Cassa</h1>
         <div class="sub" id="statusText">Salvataggio automatico attivo</div>
       </div>
@@ -302,7 +329,7 @@
         <div class="total-label" id="footerLabel">TOTALE CASSAFORTE</div>
         <div class="total-val" id="footerTotal">0,00 &euro;</div>
       </div>
-      <button class="btn btn-primary" style="padding:12px 18px;font-size:0.95rem;" id="btnSave" type="button">&#128190; <span id="saveLabel">Salva oggi</span></button>
+      <button class="btn btn-primary save-btn" id="btnSave" type="button">&#128190; <span id="saveLabel">Salva oggi</span></button>
     </div>
   </div>
 
@@ -357,21 +384,21 @@
         htmlLang: "de",
         locale: "de-DE",
         pageTitle: "Kassenz\u00e4hlung",
-        appTitle: "\u{1F4B0} Kassenz\u00e4hlung",
-        statusText: "Automatische Speicherung aktiv",
+        appTitle: "\u{1F4B0} Kasse",
+        statusText: "Auto-Speichern aktiv",
         historyBtn: "Verlauf",
         cassaforte: "\u{1F510} Tresor",
         bevande: "\u{1F37A} Getr\u00e4nkekasse",
-        cassaforteDesc: "Scheine, M\u00fcnzrollen/-pakete und Einzelm\u00fcnzen",
+        cassaforteDesc: "Scheine, Pakete und Einzelm\u00fcnzen",
         bevandeDesc: "Scheine und Einzelm\u00fcnzen",
         copy: "Kopieren",
         clear: "Leeren",
-        historyTitle: "\u{1F4DC} Gespeicherte Z\u00e4hlungen",
+        historyTitle: "\u{1F4DC} Verlauf",
         exportCsv: "CSV exportieren",
         back: "Zur\u00fcck",
         footerCassaforte: "GESAMT TRESOR",
-        footerBevande: "GESAMT GETR\u00c4NKEKASSE",
-        saveToday: "Heute speichern",
+        footerBevande: "GESAMT GETR\u00c4NKE",
+        saveToday: "Speichern",
         emptyHistory: "Noch keine Z\u00e4hlungen gespeichert.",
         load: "Laden",
         delete: "L\u00f6schen",
@@ -380,7 +407,7 @@
         toastDeleted: "Gel\u00f6scht",
         toastEmptyHistory: "Verlauf ist leer",
         toastCsvExported: "CSV exportiert",
-        toastSaved: "Im Verlauf gespeichert",
+        toastSaved: "Gespeichert",
         toastCleared: "Kasse geleert",
         toastCopied: "\u00dcbersicht kopiert",
         toastCopyUnsupported: "Kopieren nicht unterst\u00fctzt",
