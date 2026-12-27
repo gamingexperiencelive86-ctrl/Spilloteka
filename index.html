@@ -315,8 +315,7 @@
       <div class="section-head">
         <div style="font-weight:800;" id="historyTitle">&#128220; Storico salvataggi</div>
         <div class="actions">
-          <button class="btn btn-primary" id="btnExportDoc" type="button">&#128196; <span id="exportDocLabel">Word (.doc)</span></button>
-          <button class="btn btn-light" style="color:#1f2933;background:#e4e7eb;" id="btnExportCsv" type="button">&#128229; <span id="exportLabel">CSV</span></button>
+          <button class="btn btn-primary" id="btnExportPdf" type="button">&#128196; <span id="exportPdfLabel">Esporta PDF</span></button>
           <button class="btn btn-light" style="color:#1f2933;background:#e4e7eb;" id="btnBackToCounter" type="button">&#8617;&#65039; <span id="backLabel">Torna</span></button>
         </div>
       </div>
@@ -352,8 +351,7 @@
         copy: "Copia",
         clear: "Azzera",
         historyTitle: "\u{1F4DC} Storico salvataggi",
-        exportDoc: "Word (.doc)",
-        exportCsv: "CSV",
+        exportPdf: "Esporta PDF",
         back: "Torna",
         footerCassaforte: "TOTALE CASSAFORTE",
         footerBevande: "TOTALE CASSA BEVANDE",
@@ -365,23 +363,25 @@
         toastLoaded: "Conteggio caricato",
         toastDeleted: "Eliminato",
         toastEmptyHistory: "Storico vuoto",
-        toastDocExported: "Documento Word esportato",
-        toastCsvExported: "CSV esportato",
+        toastPdfOpened: "Anteprima PDF pronta (Salva come PDF)",
+        toastPopupBlocked: "Consenti i popup per aprire il PDF",
         toastSaved: "Salvato nello storico",
         toastCleared: "Cassa azzerata",
         toastCopied: "Riepilogo copiato",
         toastCopyUnsupported: "Copia non supportata",
         copySummary: (cf, cb) => `Conteggio Cassa\nCassaforte: ${cf}\nCassa Bevande: ${cb}`,
-        csvHeader: ["Data", "Totale Cassaforte", "Totale Cassa Bevande"],
-        csvFile: "storico_conteggio_cassa.csv",
-        docFile: "storico_conteggio_cassa.doc",
-        docTitle: "Storico Conteggio Cassa",
-        docColDate: "Data",
-        docColCf: "Totale Cassaforte",
-        docColCb: "Totale Cassa Bevande",
-        docColTotal: "Totale Complessivo",
-        docColDetail: "Dettaglio (solo voci > 0)",
-        docSummary: (n, cf, cb, tot) => `Salvataggi: <b>${n}</b> &bull; Somma Cassaforte: <b>${cf}</b> &bull; Somma Bevande: <b>${cb}</b> &bull; Totale: <b>${tot}</b>`,
+        pdfTitle: "\u{1F4CA} Resoconto Conteggio Cassa",
+        pdfSubtitle: "Report ufficiale salvataggi Cassaforte & Cassa Bevande",
+        pdfEntries: "Salvataggi",
+        pdfSumCf: "Totale Cassaforte",
+        pdfSumCb: "Totale Bevande",
+        pdfGrand: "Totale Complessivo",
+        pdfColDate: "\u{1F4C5} Data",
+        pdfColCf: "\u{1F510} Cassaforte",
+        pdfColCb: "\u{1F37A} Bevande",
+        pdfColTotal: "\u{1F4B5} Totale",
+        pdfColDetail: "\u{1F4CB} Dettaglio (voci > 0)",
+        pdfFooter: "Documento generato automaticamente \u2022 Seleziona 'Salva come PDF' nella finestra di stampa",
         ariaMinus: "Diminuisci",
         ariaPlus: "Aumenta",
         metaNote: "Banconota",
@@ -405,8 +405,7 @@
         copy: "Kopieren",
         clear: "Leeren",
         historyTitle: "\u{1F4DC} Verlauf",
-        exportDoc: "Word (.doc)",
-        exportCsv: "CSV",
+        exportPdf: "PDF exportieren",
         back: "Zur\u00fcck",
         footerCassaforte: "GESAMT TRESOR",
         footerBevande: "GESAMT GETR\u00c4NKE",
@@ -418,23 +417,25 @@
         toastLoaded: "Z\u00e4hlung geladen",
         toastDeleted: "Gel\u00f6scht",
         toastEmptyHistory: "Verlauf ist leer",
-        toastDocExported: "Word-Dokument exportiert",
-        toastCsvExported: "CSV exportiert",
+        toastPdfOpened: "PDF-Vorschau bereit (Als PDF speichern)",
+        toastPopupBlocked: "Pop-ups erlauben, um das PDF zu \u00f6ffnen",
         toastSaved: "Gespeichert",
         toastCleared: "Kasse geleert",
         toastCopied: "\u00dcbersicht kopiert",
         toastCopyUnsupported: "Kopieren nicht unterst\u00fctzt",
         copySummary: (cf, cb) => `Kassenz\u00e4hlung\nTresor: ${cf}\nGetr\u00e4nkekasse: ${cb}`,
-        csvHeader: ["Datum", "Gesamt Tresor", "Gesamt Getr\u00e4nkekasse"],
-        csvFile: "verlauf_kassenzaehlung.csv",
-        docFile: "verlauf_kassenzaehlung.doc",
-        docTitle: "Verlauf Kassenz\u00e4hlung",
-        docColDate: "Datum",
-        docColCf: "Gesamt Tresor",
-        docColCb: "Gesamt Getr\u00e4nkekasse",
-        docColTotal: "Gesamtsumme",
-        docColDetail: "Details (nur Positionen > 0)",
-        docSummary: (n, cf, cb, tot) => `Eintr\u00e4ge: <b>${n}</b> &bull; Summe Tresor: <b>${cf}</b> &bull; Summe Getr\u00e4nke: <b>${cb}</b> &bull; Gesamt: <b>${tot}</b>`,
+        pdfTitle: "\u{1F4CA} Kassenz\u00e4hlung Bericht",
+        pdfSubtitle: "Offizieller Auszug Tresor & Getr\u00e4nkekasse",
+        pdfEntries: "Eintr\u00e4ge",
+        pdfSumCf: "Summe Tresor",
+        pdfSumCb: "Summe Getr\u00e4nke",
+        pdfGrand: "Gesamtsumme",
+        pdfColDate: "\u{1F4C5} Datum",
+        pdfColCf: "\u{1F510} Tresor",
+        pdfColCb: "\u{1F37A} Getr\u00e4nke",
+        pdfColTotal: "\u{1F4B5} Gesamt",
+        pdfColDetail: "\u{1F4CB} Details (Positionen > 0)",
+        pdfFooter: "Automatisch erstellt \u2022 Im Druckdialog 'Als PDF speichern' w\u00e4hlen",
         ariaMinus: "Verringern",
         ariaPlus: "Erh\u00f6hen",
         metaNote: "Schein",
@@ -525,7 +526,7 @@
       const el = document.getElementById("toast");
       el.textContent = msg;
       el.classList.add("show");
-      setTimeout(() => el.classList.remove("show"), 1800);
+      setTimeout(() => el.classList.remove("show"), 2200);
     }
     function calcTotal(cash) {
       return ITEM_DEFS[cash].reduce((sum, it) => sum + (Number(draft[cash][it.id] || 0) * it.unit), 0);
@@ -563,8 +564,7 @@
       document.getElementById("copyLabel").textContent = tr.copy;
       document.getElementById("clearLabel").textContent = tr.clear;
       document.getElementById("historyTitle").textContent = tr.historyTitle;
-      document.getElementById("exportDocLabel").textContent = tr.exportDoc;
-      document.getElementById("exportLabel").textContent = tr.exportCsv;
+      document.getElementById("exportPdfLabel").textContent = tr.exportPdf;
       document.getElementById("backLabel").textContent = tr.back;
       document.getElementById("saveLabel").textContent = tr.saveToday;
       document.getElementById("langIt").classList.toggle("active", lang === "it");
@@ -657,114 +657,219 @@
         .replace(/>/g, "&gt;")
         .replace(/"/g, "&quot;");
     }
-    function buildDetailText(entry) {
-      const parts = [];
+    function buildDetailChips(entry) {
+      const chips = [];
       for (const it of ITEM_DEFS.cassaforte) {
         const q = Number(entry.data?.cassaforte?.[it.id] || 0);
-        if (q > 0) parts.push(`CF ${itemLabel(it)} x${q}`);
+        if (q > 0) chips.push(`<span class="chip cf">CF ${escapeHtml(itemLabel(it))} &times;${q}</span>`);
       }
       for (const it of ITEM_DEFS.bevande) {
         const q = Number(entry.data?.bevande?.[it.id] || 0);
-        if (q > 0) parts.push(`CB ${itemLabel(it)} x${q}`);
+        if (q > 0) chips.push(`<span class="chip cb">CB ${escapeHtml(itemLabel(it))} &times;${q}</span>`);
       }
-      return parts.length ? parts.join(", ") : "-";
+      return chips.length ? chips.join(" ") : '<span class="muted">-</span>';
     }
-    function exportWord() {
+    function exportPdfReport() {
       const tr = t();
       if (!history.length) { showToast(tr.toastEmptyHistory); return; }
+
       let sumCf = 0, sumCb = 0;
-      const rowsHtml = history.map((h, i) => {
+      const rowsHtml = history.map((h) => {
         const cf = Number(h.totalCassaforte || 0);
         const cb = Number(h.totalBevande || 0);
         sumCf += cf;
         sumCb += cb;
-        const bg = i % 2 === 1 ? ' style="background:#f7f9fc;"' : "";
         return `
-          <tr${bg}>
-            <td style="padding:7px 9px;border:1px solid #cbd5e1;white-space:nowrap;">${escapeHtml(h.date)}</td>
-            <td style="padding:7px 9px;border:1px solid #cbd5e1;text-align:right;white-space:nowrap;">${escapeHtml(fmtEur(cf))}</td>
-            <td style="padding:7px 9px;border:1px solid #cbd5e1;text-align:right;white-space:nowrap;">${escapeHtml(fmtEur(cb))}</td>
-            <td style="padding:7px 9px;border:1px solid #cbd5e1;text-align:right;font-weight:bold;white-space:nowrap;">${escapeHtml(fmtEur(cf + cb))}</td>
-            <td style="padding:7px 9px;border:1px solid #cbd5e1;font-size:11px;color:#334155;">${escapeHtml(buildDetailText(h))}</td>
+          <tr>
+            <td class="date">${escapeHtml(h.date)}</td>
+            <td class="num">${escapeHtml(fmtEur(cf))}</td>
+            <td class="num">${escapeHtml(fmtEur(cb))}</td>
+            <td class="num total">${escapeHtml(fmtEur(cf + cb))}</td>
+            <td class="detail">${buildDetailChips(h)}</td>
           </tr>
         `;
       }).join("");
 
-      const htmlDoc = `<!DOCTYPE html>
-<html xmlns:o="urn:schemas-microsoft-com:office:office"
-      xmlns:w="urn:schemas-microsoft-com:office:word"
-      xmlns="http://www.w3.org/TR/REC-html40">
+      const generatedAt = new Date().toLocaleString(tr.locale);
+      const reportHtml = `<!DOCTYPE html>
+<html lang="${tr.htmlLang}">
 <head>
   <meta charset="utf-8" />
-  <title>${escapeHtml(tr.docTitle)}</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>${escapeHtml(tr.pdfTitle)}</title>
   <style>
-    body { font-family: Calibri, Arial, sans-serif; color: #0f172a; margin: 24px; }
-    h1 { font-size: 20px; margin: 0 0 6px 0; color: #1e3a5f; }
-    .summary { font-size: 12px; color: #475569; margin-bottom: 14px; }
+    @page { size: A4 portrait; margin: 14mm; }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      color: #0f172a;
+      background: #f8fafc;
+      padding: 20px;
+    }
+    .sheet {
+      max-width: 920px;
+      margin: 0 auto;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+    }
+    .header {
+      background: linear-gradient(135deg, #1e3a5f 0%, #2e5b88 100%);
+      color: #ffffff;
+      padding: 22px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .header h1 { margin: 0; font-size: 22px; letter-spacing: -0.2px; }
+    .header .sub { margin-top: 4px; font-size: 13px; opacity: 0.9; }
+    .header .gen { font-size: 12px; opacity: 0.88; text-align: right; }
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      padding: 16px 24px;
+      background: #f1f5f9;
+      border-bottom: 1px solid #e2e8f0;
+    }
+    .kpi {
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 10px 12px;
+    }
+    .kpi .k-lbl { font-size: 11px; font-weight: 700; color: #64748b; text-transform: uppercase; }
+    .kpi .k-val { margin-top: 4px; font-size: 16px; font-weight: 800; color: #1e3a5f; }
+    .kpi.grand .k-val { color: #1b4d3e; }
+    .table-wrap { padding: 16px 24px 20px; overflow-x: auto; }
     table { width: 100%; border-collapse: collapse; font-size: 12px; }
-    th { background: #1e3a5f; color: #ffffff; text-align: left; padding: 8px 9px; border: 1px solid #1e3a5f; }
+    th {
+      background: #1e3a5f;
+      color: #ffffff;
+      padding: 9px 10px;
+      text-align: left;
+      font-weight: 700;
+      border: 1px solid #1e3a5f;
+      white-space: nowrap;
+    }
     th.num { text-align: right; }
+    td {
+      padding: 8px 10px;
+      border: 1px solid #e2e8f0;
+      vertical-align: top;
+    }
+    tbody tr:nth-child(even) td { background: #f8fafc; }
+    td.date { white-space: nowrap; font-weight: 600; }
+    td.num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+    td.total { font-weight: 800; color: #0f172a; }
+    .chip {
+      display: inline-block;
+      padding: 2px 6px;
+      border-radius: 6px;
+      font-size: 10.5px;
+      margin: 1px 2px 1px 0;
+      font-weight: 600;
+    }
+    .chip.cf { background: #eaf1f8; color: #1e3a5f; }
+    .chip.cb { background: #e9f4f0; color: #1b4d3e; }
+    .muted { color: #94a3b8; }
+    .footer {
+      padding: 12px 24px 18px;
+      font-size: 11.5px;
+      color: #64748b;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .print-btn {
+      background: #1e3a5f;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    @media print {
+      body { background: #fff; padding: 0; }
+      .sheet { box-shadow: none; border: none; border-radius: 0; }
+      .print-btn { display: none; }
+    }
+    @media (max-width: 680px) {
+      .kpis { grid-template-columns: 1fr 1fr; }
+    }
   </style>
 </head>
 <body>
-  <h1>${escapeHtml(tr.docTitle)}</h1>
-  <div class="summary">${tr.docSummary(history.length, fmtEur(sumCf), fmtEur(sumCb), fmtEur(sumCf + sumCb))}</div>
-  <table>
-    <thead>
-      <tr>
-        <th>${escapeHtml(tr.docColDate)}</th>
-        <th class="num">${escapeHtml(tr.docColCf)}</th>
-        <th class="num">${escapeHtml(tr.docColCb)}</th>
-        <th class="num">${escapeHtml(tr.docColTotal)}</th>
-        <th>${escapeHtml(tr.docColDetail)}</th>
-      </tr>
-    </thead>
-    <tbody>${rowsHtml}</tbody>
-  </table>
+  <div class="sheet">
+    <div class="header">
+      <div>
+        <h1>${escapeHtml(tr.pdfTitle)}</h1>
+        <div class="sub">${escapeHtml(tr.pdfSubtitle)}</div>
+      </div>
+      <div class="gen">&#128338; ${escapeHtml(generatedAt)}</div>
+    </div>
+    <div class="kpis">
+      <div class="kpi">
+        <div class="k-lbl">&#128220; ${escapeHtml(tr.pdfEntries)}</div>
+        <div class="k-val">${history.length}</div>
+      </div>
+      <div class="kpi">
+        <div class="k-lbl">&#128272; ${escapeHtml(tr.pdfSumCf)}</div>
+        <div class="k-val">${escapeHtml(fmtEur(sumCf))}</div>
+      </div>
+      <div class="kpi">
+        <div class="k-lbl">&#127865; ${escapeHtml(tr.pdfSumCb)}</div>
+        <div class="k-val">${escapeHtml(fmtEur(sumCb))}</div>
+      </div>
+      <div class="kpi grand">
+        <div class="k-lbl">&#128181; ${escapeHtml(tr.pdfGrand)}</div>
+        <div class="k-val">${escapeHtml(fmtEur(sumCf + sumCb))}</div>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>${escapeHtml(tr.pdfColDate)}</th>
+            <th class="num">${escapeHtml(tr.pdfColCf)}</th>
+            <th class="num">${escapeHtml(tr.pdfColCb)}</th>
+            <th class="num">${escapeHtml(tr.pdfColTotal)}</th>
+            <th>${escapeHtml(tr.pdfColDetail)}</th>
+          </tr>
+        </thead>
+        <tbody>${rowsHtml}</tbody>
+      </table>
+    </div>
+    <div class="footer">
+      <span>${escapeHtml(tr.pdfFooter)}</span>
+      <button class="print-btn" onclick="window.print()">&#128424; PDF</button>
+    </div>
+  </div>
+  <script>
+    window.addEventListener("load", () => {
+      setTimeout(() => { try { window.print(); } catch (_) {} }, 350);
+    });
+  <\/script>
 </body>
 </html>`;
 
-      const bom = "\uFEFF";
-      const blob = new Blob([bom + htmlDoc], { type: "application/msword;charset=utf-8;" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = tr.docFile;
-      a.click();
-      URL.revokeObjectURL(url);
-      showToast(tr.toastDocExported);
-    }
-    function exportCsv() {
-      const tr = t();
-      if (!history.length) { showToast(tr.toastEmptyHistory); return; }
-      const sep = ";";
-      const header = [
-        ...tr.csvHeader,
-        ...ITEM_DEFS.cassaforte.map(i => "CF " + itemLabel(i)),
-        ...ITEM_DEFS.bevande.map(i => "CB " + itemLabel(i))
-      ];
-      const lines = [header.join(sep)];
-      for (const h of history) {
-        const cfVals = ITEM_DEFS.cassaforte.map(i => Number(h.data.cassaforte?.[i.id] || 0));
-        const cbVals = ITEM_DEFS.bevande.map(i => Number(h.data.bevande?.[i.id] || 0));
-        const row = [
-          `"${h.date}"`,
-          Number(h.totalCassaforte || 0).toFixed(2).replace(".", ","),
-          Number(h.totalBevande || 0).toFixed(2).replace(".", ","),
-          ...cfVals,
-          ...cbVals
-        ];
-        lines.push(row.join(sep));
+      const win = window.open("", "_blank");
+      if (!win) {
+        showToast(tr.toastPopupBlocked);
+        return;
       }
-      const bom = "\uFEFF";
-      const blob = new Blob([bom + lines.join("\n")], { type: "text/csv;charset=utf-8;" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = tr.csvFile;
-      a.click();
-      URL.revokeObjectURL(url);
-      showToast(tr.toastCsvExported);
+      win.document.open();
+      win.document.write(reportHtml);
+      win.document.close();
+      showToast(tr.toastPdfOpened);
     }
     function setLang(newLang) {
       lang = newLang === "de" ? "de" : "it";
@@ -787,8 +892,7 @@
       document.getElementById("tabBevande").addEventListener("click", () => { activeCash = "bevande"; showHistory = false; toggleViews(); renderRows(); });
       document.getElementById("btnToggleHistory").addEventListener("click", () => { showHistory = !showHistory; toggleViews(); });
       document.getElementById("btnBackToCounter").addEventListener("click", () => { showHistory = false; toggleViews(); renderRows(); });
-      document.getElementById("btnExportDoc").addEventListener("click", exportWord);
-      document.getElementById("btnExportCsv").addEventListener("click", exportCsv);
+      document.getElementById("btnExportPdf").addEventListener("click", exportPdfReport);
 
       document.getElementById("btnSave").addEventListener("click", () => {
         const entry = {
