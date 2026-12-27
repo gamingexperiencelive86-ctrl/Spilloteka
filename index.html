@@ -5,6 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#1e3a5f" />
   <title>Conteggio Cassa</title>
+  <!-- Libreria per scaricare direttamente un vero file .pdf senza finestra di stampa -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js" defer></script>
   <style>
     :root {
       --bg: #f3f5f8;
@@ -112,6 +114,7 @@
       cursor: pointer;
       white-space: nowrap;
     }
+    .btn:disabled { opacity: 0.6; cursor: wait; }
     .btn-light { background: rgba(255,255,255,0.16); color: #fff; }
     .btn-primary { background: var(--accent-btn); color: #fff; }
     .btn-danger { background: #fbeaea; color: #9b1c1c; }
@@ -225,6 +228,7 @@
       justify-content: space-between;
       align-items: center;
       gap: 8px;
+      flex-wrap: wrap;
     }
     .toast {
       position: fixed;
@@ -240,9 +244,105 @@
       pointer-events: none;
       transition: opacity 0.2s;
       z-index: 30;
+      text-align: center;
+      max-width: 90vw;
     }
     .toast.show { opacity: 1; }
-    .hidden { display: none; }
+    .hidden { display: none !important; }
+
+    /* Stili per il PDF generato direttamente */
+    .pdf-wrapper {
+      width: 740px;
+      background: #ffffff;
+      color: #0f172a;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      padding: 18px;
+    }
+    .pdf-main-head {
+      background: #0f172a;
+      color: #ffffff;
+      padding: 14px 16px;
+      border-radius: 12px;
+      margin-bottom: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .pdf-main-head h2 { margin: 0; font-size: 18px; }
+    .pdf-main-head span { font-size: 12px; opacity: 0.88; }
+    .pdf-card {
+      border: 1.5px solid #cbd5e1;
+      border-radius: 12px;
+      overflow: hidden;
+      margin-bottom: 16px;
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
+    .pdf-card-head {
+      background: #1e3a5f;
+      color: #ffffff;
+      padding: 9px 14px;
+      font-weight: 700;
+      font-size: 13px;
+    }
+    .pdf-grid {
+      display: flex;
+      gap: 12px;
+      padding: 12px 14px;
+    }
+    .pdf-box {
+      flex: 1;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    .pdf-box-title {
+      padding: 8px 10px;
+      font-weight: 800;
+      font-size: 12.5px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .pdf-box.cf .pdf-box-title {
+      background: #eaf1f8;
+      color: #1e3a5f;
+      border-bottom: 1px solid #cbd5e1;
+    }
+    .pdf-box.cb .pdf-box-title {
+      background: #e9f4f0;
+      color: #1b4d3e;
+      border-bottom: 1px solid #b7e1d0;
+    }
+    .pdf-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 11.5px;
+    }
+    .pdf-table td {
+      padding: 6px 9px;
+      border-bottom: 1px solid #f1f5f9;
+    }
+    .pdf-table tr:last-child td { border-bottom: none; }
+    .pdf-table td.qty {
+      text-align: center;
+      color: #475569;
+      font-weight: 600;
+      width: 48px;
+    }
+    .pdf-table td.amt {
+      text-align: right;
+      font-weight: 700;
+      white-space: nowrap;
+      width: 78px;
+    }
+    .pdf-empty {
+      padding: 10px;
+      font-size: 11.5px;
+      color: #64748b;
+      font-style: italic;
+    }
+
     @media (max-width: 420px) {
       .topbar-row { gap: 6px; }
       .lang-btn { padding: 4px 6px; font-size: 0.72rem; }
@@ -315,7 +415,7 @@
       <div class="section-head">
         <div style="font-weight:800;" id="historyTitle">&#128220; Storico salvataggi</div>
         <div class="actions">
-          <button class="btn btn-primary" id="btnExportPdf" type="button">&#128196; <span id="exportPdfLabel">Esporta PDF</span></button>
+          <button class="btn btn-primary" id="btnExportPdf" type="button">&#128229; <span id="exportPdfLabel">Scarica PDF</span></button>
           <button class="btn btn-light" style="color:#1f2933;background:#e4e7eb;" id="btnBackToCounter" type="button">&#8617;&#65039; <span id="backLabel">Torna</span></button>
         </div>
       </div>
@@ -346,12 +446,15 @@
         historyBtn: "Storico",
         cassaforte: "\u{1F510} Cassaforte",
         bevande: "\u{1F37A} Cassa Bevande",
+        cassafortePlain: "Cassaforte",
+        bevandePlain: "Cassa Bevande",
         cassaforteDesc: "Banconote, pacchetti monete e monete singole",
         bevandeDesc: "Banconote e monete singole",
         copy: "Copia",
         clear: "Azzera",
         historyTitle: "\u{1F4DC} Storico salvataggi",
-        exportPdf: "Esporta PDF",
+        exportPdf: "Scarica PDF",
+        exportingPdf: "Creazione PDF...",
         back: "Torna",
         footerCassaforte: "TOTALE CASSAFORTE",
         footerBevande: "TOTALE CASSA BEVANDE",
@@ -363,25 +466,15 @@
         toastLoaded: "Conteggio caricato",
         toastDeleted: "Eliminato",
         toastEmptyHistory: "Storico vuoto",
-        toastPdfOpened: "Anteprima PDF pronta (Salva come PDF)",
-        toastPopupBlocked: "Consenti i popup per aprire il PDF",
+        toastPdfDownloaded: "PDF scaricato!",
+        toastPdfError: "Errore creazione PDF (controlla la connessione)",
         toastSaved: "Salvato nello storico",
         toastCleared: "Cassa azzerata",
         toastCopied: "Riepilogo copiato",
         toastCopyUnsupported: "Copia non supportata",
         copySummary: (cf, cb) => `Conteggio Cassa\nCassaforte: ${cf}\nCassa Bevande: ${cb}`,
         pdfTitle: "\u{1F4CA} Resoconto Conteggio Cassa",
-        pdfSubtitle: "Report ufficiale salvataggi Cassaforte & Cassa Bevande",
-        pdfEntries: "Salvataggi",
-        pdfSumCf: "Totale Cassaforte",
-        pdfSumCb: "Totale Bevande",
-        pdfGrand: "Totale Complessivo",
-        pdfColDate: "\u{1F4C5} Data",
-        pdfColCf: "\u{1F510} Cassaforte",
-        pdfColCb: "\u{1F37A} Bevande",
-        pdfColTotal: "\u{1F4B5} Totale",
-        pdfColDetail: "\u{1F4CB} Dettaglio (voci > 0)",
-        pdfFooter: "Documento generato automaticamente \u2022 Seleziona 'Salva come PDF' nella finestra di stampa",
+        pdfEmptyBox: "Nessuna voce inserita",
         ariaMinus: "Diminuisci",
         ariaPlus: "Aumenta",
         metaNote: "Banconota",
@@ -400,12 +493,15 @@
         historyBtn: "Verlauf",
         cassaforte: "\u{1F510} Tresor",
         bevande: "\u{1F37A} Getr\u00e4nkekasse",
+        cassafortePlain: "Tresor",
+        bevandePlain: "Getr\u00e4nkekasse",
         cassaforteDesc: "Scheine, Pakete und Einzelm\u00fcnzen",
         bevandeDesc: "Scheine und Einzelm\u00fcnzen",
         copy: "Kopieren",
         clear: "Leeren",
         historyTitle: "\u{1F4DC} Verlauf",
-        exportPdf: "PDF exportieren",
+        exportPdf: "PDF herunterladen",
+        exportingPdf: "PDF wird erstellt...",
         back: "Zur\u00fcck",
         footerCassaforte: "GESAMT TRESOR",
         footerBevande: "GESAMT GETR\u00c4NKE",
@@ -417,25 +513,15 @@
         toastLoaded: "Z\u00e4hlung geladen",
         toastDeleted: "Gel\u00f6scht",
         toastEmptyHistory: "Verlauf ist leer",
-        toastPdfOpened: "PDF-Vorschau bereit (Als PDF speichern)",
-        toastPopupBlocked: "Pop-ups erlauben, um das PDF zu \u00f6ffnen",
+        toastPdfDownloaded: "PDF heruntergeladen!",
+        toastPdfError: "PDF-Fehler (Internetverbindung pr\u00fcfen)",
         toastSaved: "Gespeichert",
         toastCleared: "Kasse geleert",
         toastCopied: "\u00dcbersicht kopiert",
         toastCopyUnsupported: "Kopieren nicht unterst\u00fctzt",
         copySummary: (cf, cb) => `Kassenz\u00e4hlung\nTresor: ${cf}\nGetr\u00e4nkekasse: ${cb}`,
         pdfTitle: "\u{1F4CA} Kassenz\u00e4hlung Bericht",
-        pdfSubtitle: "Offizieller Auszug Tresor & Getr\u00e4nkekasse",
-        pdfEntries: "Eintr\u00e4ge",
-        pdfSumCf: "Summe Tresor",
-        pdfSumCb: "Summe Getr\u00e4nke",
-        pdfGrand: "Gesamtsumme",
-        pdfColDate: "\u{1F4C5} Datum",
-        pdfColCf: "\u{1F510} Tresor",
-        pdfColCb: "\u{1F37A} Getr\u00e4nke",
-        pdfColTotal: "\u{1F4B5} Gesamt",
-        pdfColDetail: "\u{1F4CB} Details (Positionen > 0)",
-        pdfFooter: "Automatisch erstellt \u2022 Im Druckdialog 'Als PDF speichern' w\u00e4hlen",
+        pdfEmptyBox: "Keine Positionen",
         ariaMinus: "Verringern",
         ariaPlus: "Erh\u00f6hen",
         metaNote: "Schein",
@@ -520,13 +606,13 @@
       try { localStorage.setItem(key, JSON.stringify(val)); } catch (_) {}
     }
     function fmtEur(n) {
-      return n.toLocaleString(t().locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " \u20ac";
+      return Number(n || 0).toLocaleString(t().locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " \u20ac";
     }
     function showToast(msg) {
       const el = document.getElementById("toast");
       el.textContent = msg;
       el.classList.add("show");
-      setTimeout(() => el.classList.remove("show"), 2200);
+      setTimeout(() => el.classList.remove("show"), 2400);
     }
     function calcTotal(cash) {
       return ITEM_DEFS[cash].reduce((sum, it) => sum + (Number(draft[cash][it.id] || 0) * it.unit), 0);
@@ -657,219 +743,101 @@
         .replace(/>/g, "&gt;")
         .replace(/"/g, "&quot;");
     }
-    function buildDetailChips(entry) {
-      const chips = [];
-      for (const it of ITEM_DEFS.cassaforte) {
-        const q = Number(entry.data?.cassaforte?.[it.id] || 0);
-        if (q > 0) chips.push(`<span class="chip cf">CF ${escapeHtml(itemLabel(it))} &times;${q}</span>`);
+    function buildCashTableRows(cashKey, dataObj, tr) {
+      const rows = [];
+      for (const it of ITEM_DEFS[cashKey]) {
+        const q = Number(dataObj?.[it.id] || 0);
+        if (q > 0) {
+          rows.push(`
+            <tr>
+              <td>${escapeHtml(itemLabel(it))}</td>
+              <td class="qty">&times;${q}</td>
+              <td class="amt">${escapeHtml(fmtEur(q * it.unit))}</td>
+            </tr>
+          `);
+        }
       }
-      for (const it of ITEM_DEFS.bevande) {
-        const q = Number(entry.data?.bevande?.[it.id] || 0);
-        if (q > 0) chips.push(`<span class="chip cb">CB ${escapeHtml(itemLabel(it))} &times;${q}</span>`);
+      if (!rows.length) {
+        return `<div class="pdf-empty">${escapeHtml(tr.pdfEmptyBox)}</div>`;
       }
-      return chips.length ? chips.join(" ") : '<span class="muted">-</span>';
+      return `<table class="pdf-table"><tbody>${rows.join("")}</tbody></table>`;
     }
-    function exportPdfReport() {
+    async function exportPdfReport() {
       const tr = t();
       if (!history.length) { showToast(tr.toastEmptyHistory); return; }
-
-      let sumCf = 0, sumCb = 0;
-      const rowsHtml = history.map((h) => {
-        const cf = Number(h.totalCassaforte || 0);
-        const cb = Number(h.totalBevande || 0);
-        sumCf += cf;
-        sumCb += cb;
-        return `
-          <tr>
-            <td class="date">${escapeHtml(h.date)}</td>
-            <td class="num">${escapeHtml(fmtEur(cf))}</td>
-            <td class="num">${escapeHtml(fmtEur(cb))}</td>
-            <td class="num total">${escapeHtml(fmtEur(cf + cb))}</td>
-            <td class="detail">${buildDetailChips(h)}</td>
-          </tr>
-        `;
-      }).join("");
-
-      const generatedAt = new Date().toLocaleString(tr.locale);
-      const reportHtml = `<!DOCTYPE html>
-<html lang="${tr.htmlLang}">
-<head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>${escapeHtml(tr.pdfTitle)}</title>
-  <style>
-    @page { size: A4 portrait; margin: 14mm; }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-      color: #0f172a;
-      background: #f8fafc;
-      padding: 20px;
-    }
-    .sheet {
-      max-width: 920px;
-      margin: 0 auto;
-      background: #ffffff;
-      border: 1px solid #e2e8f0;
-      border-radius: 16px;
-      overflow: hidden;
-      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
-    }
-    .header {
-      background: linear-gradient(135deg, #1e3a5f 0%, #2e5b88 100%);
-      color: #ffffff;
-      padding: 22px 24px;
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-end;
-      gap: 12px;
-      flex-wrap: wrap;
-    }
-    .header h1 { margin: 0; font-size: 22px; letter-spacing: -0.2px; }
-    .header .sub { margin-top: 4px; font-size: 13px; opacity: 0.9; }
-    .header .gen { font-size: 12px; opacity: 0.88; text-align: right; }
-    .kpis {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 10px;
-      padding: 16px 24px;
-      background: #f1f5f9;
-      border-bottom: 1px solid #e2e8f0;
-    }
-    .kpi {
-      background: #ffffff;
-      border: 1px solid #cbd5e1;
-      border-radius: 12px;
-      padding: 10px 12px;
-    }
-    .kpi .k-lbl { font-size: 11px; font-weight: 700; color: #64748b; text-transform: uppercase; }
-    .kpi .k-val { margin-top: 4px; font-size: 16px; font-weight: 800; color: #1e3a5f; }
-    .kpi.grand .k-val { color: #1b4d3e; }
-    .table-wrap { padding: 16px 24px 20px; overflow-x: auto; }
-    table { width: 100%; border-collapse: collapse; font-size: 12px; }
-    th {
-      background: #1e3a5f;
-      color: #ffffff;
-      padding: 9px 10px;
-      text-align: left;
-      font-weight: 700;
-      border: 1px solid #1e3a5f;
-      white-space: nowrap;
-    }
-    th.num { text-align: right; }
-    td {
-      padding: 8px 10px;
-      border: 1px solid #e2e8f0;
-      vertical-align: top;
-    }
-    tbody tr:nth-child(even) td { background: #f8fafc; }
-    td.date { white-space: nowrap; font-weight: 600; }
-    td.num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
-    td.total { font-weight: 800; color: #0f172a; }
-    .chip {
-      display: inline-block;
-      padding: 2px 6px;
-      border-radius: 6px;
-      font-size: 10.5px;
-      margin: 1px 2px 1px 0;
-      font-weight: 600;
-    }
-    .chip.cf { background: #eaf1f8; color: #1e3a5f; }
-    .chip.cb { background: #e9f4f0; color: #1b4d3e; }
-    .muted { color: #94a3b8; }
-    .footer {
-      padding: 12px 24px 18px;
-      font-size: 11.5px;
-      color: #64748b;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-    .print-btn {
-      background: #1e3a5f;
-      color: #fff;
-      border: none;
-      border-radius: 8px;
-      padding: 8px 14px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    @media print {
-      body { background: #fff; padding: 0; }
-      .sheet { box-shadow: none; border: none; border-radius: 0; }
-      .print-btn { display: none; }
-    }
-    @media (max-width: 680px) {
-      .kpis { grid-template-columns: 1fr 1fr; }
-    }
-  </style>
-</head>
-<body>
-  <div class="sheet">
-    <div class="header">
-      <div>
-        <h1>${escapeHtml(tr.pdfTitle)}</h1>
-        <div class="sub">${escapeHtml(tr.pdfSubtitle)}</div>
-      </div>
-      <div class="gen">&#128338; ${escapeHtml(generatedAt)}</div>
-    </div>
-    <div class="kpis">
-      <div class="kpi">
-        <div class="k-lbl">&#128220; ${escapeHtml(tr.pdfEntries)}</div>
-        <div class="k-val">${history.length}</div>
-      </div>
-      <div class="kpi">
-        <div class="k-lbl">&#128272; ${escapeHtml(tr.pdfSumCf)}</div>
-        <div class="k-val">${escapeHtml(fmtEur(sumCf))}</div>
-      </div>
-      <div class="kpi">
-        <div class="k-lbl">&#127865; ${escapeHtml(tr.pdfSumCb)}</div>
-        <div class="k-val">${escapeHtml(fmtEur(sumCb))}</div>
-      </div>
-      <div class="kpi grand">
-        <div class="k-lbl">&#128181; ${escapeHtml(tr.pdfGrand)}</div>
-        <div class="k-val">${escapeHtml(fmtEur(sumCf + sumCb))}</div>
-      </div>
-    </div>
-    <div class="table-wrap">
-      <table>
-        <thead>
-          <tr>
-            <th>${escapeHtml(tr.pdfColDate)}</th>
-            <th class="num">${escapeHtml(tr.pdfColCf)}</th>
-            <th class="num">${escapeHtml(tr.pdfColCb)}</th>
-            <th class="num">${escapeHtml(tr.pdfColTotal)}</th>
-            <th>${escapeHtml(tr.pdfColDetail)}</th>
-          </tr>
-        </thead>
-        <tbody>${rowsHtml}</tbody>
-      </table>
-    </div>
-    <div class="footer">
-      <span>${escapeHtml(tr.pdfFooter)}</span>
-      <button class="print-btn" onclick="window.print()">&#128424; PDF</button>
-    </div>
-  </div>
-  <script>
-    window.addEventListener("load", () => {
-      setTimeout(() => { try { window.print(); } catch (_) {} }, 350);
-    });
-  <\/script>
-</body>
-</html>`;
-
-      const win = window.open("", "_blank");
-      if (!win) {
-        showToast(tr.toastPopupBlocked);
+      if (typeof window.html2pdf !== "function") {
+        showToast(tr.toastPdfError);
         return;
       }
-      win.document.open();
-      win.document.write(reportHtml);
-      win.document.close();
-      showToast(tr.toastPdfOpened);
+
+      const btn = document.getElementById("btnExportPdf");
+      const lbl = document.getElementById("exportPdfLabel");
+      btn.disabled = true;
+      lbl.textContent = tr.exportingPdf;
+
+      const generatedAt = new Date().toLocaleString(tr.locale);
+      const cardsHtml = history.map((h) => `
+        <div class="pdf-card">
+          <div class="pdf-card-head">
+            &#128197; ${escapeHtml(h.date)}
+          </div>
+          <div class="pdf-grid">
+            <div class="pdf-box cf">
+              <div class="pdf-box-title">
+                <span>&#128272; ${escapeHtml(tr.cassafortePlain)}</span>
+                <span>${escapeHtml(fmtEur(h.totalCassaforte))}</span>
+              </div>
+              ${buildCashTableRows("cassaforte", h.data?.cassaforte, tr)}
+            </div>
+            <div class="pdf-box cb">
+              <div class="pdf-box-title">
+                <span>&#127865; ${escapeHtml(tr.bevandePlain)}</span>
+                <span>${escapeHtml(fmtEur(h.totalBevande))}</span>
+              </div>
+              ${buildCashTableRows("bevande", h.data?.bevande, tr)}
+            </div>
+          </div>
+        </div>
+      `).join("");
+
+      const holder = document.createElement("div");
+      holder.style.position = "fixed";
+      holder.style.left = "-9999px";
+      holder.style.top = "0";
+      holder.innerHTML = `
+        <div class="pdf-wrapper" id="pdfRenderTarget">
+          <div class="pdf-main-head">
+            <h2>${escapeHtml(tr.pdfTitle)}</h2>
+            <span>&#128338; ${escapeHtml(generatedAt)}</span>
+          </div>
+          ${cardsHtml}
+        </div>
+      `;
+      document.body.appendChild(holder);
+
+      const dateSlug = new Date().toISOString().slice(0, 10);
+      const filename = `conteggio-cassa-${dateSlug}.pdf`;
+
+      try {
+        const target = holder.querySelector("#pdfRenderTarget");
+        await window.html2pdf()
+          .set({
+            margin: 8,
+            filename,
+            image: { type: "jpeg", quality: 0.96 },
+            html2canvas: { scale: 2, useCORS: true, backgroundColor: "#ffffff" },
+            jsPDF: { unit: "mm", format: "a4", orientation: "portrait" }
+          })
+          .from(target)
+          .save();
+        showToast(tr.toastPdfDownloaded);
+      } catch (_) {
+        showToast(tr.toastPdfError);
+      } finally {
+        document.body.removeChild(holder);
+        btn.disabled = false;
+        lbl.textContent = tr.exportPdf;
+      }
     }
     function setLang(newLang) {
       lang = newLang === "de" ? "de" : "it";
